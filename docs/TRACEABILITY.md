@@ -1,0 +1,99 @@
+# Plan 3 of 4: requirement -> chunk -> test (part 1)
+Every line is PLANNED. Status stays "not proven" until the test runs and passes.
+
+## Situation and users
+| ID | PDF sentence (short) | Chunk | Test / evidence |
+|---|---|---|---|
+| S1 | Contractors raise grievances; officers resolve on time; deadline in working days; missed = move up automatically | M2-M5 | Panel scenario test |
+| S2 | Grievances were lost as letters; client wants tracking to closure, fixed time per level, auto escalation | M3-M5 | Timeline + audit screens |
+| U1 | Contractor raises with package, category, subject, description, optional amount, reference, attachments | M3 | Raise validation tests; upload test |
+| U2 | Contractor sees only own company's grievances | M6 | Access matrix |
+| U3 | L1 acknowledges, asks contractor, adds internal notes, resolves with written reply | M3, M4, M6 | Transition matrix; notes test |
+| U4 | L2 and L3 receive escalated grievances | M5 | Escalation test |
+| U5 | Admin manages users, packages, routing, holidays | M8 | Admin route tests (role matrix) |
+| U6 | Seven categories | M2 | Enum test, seed covers all x packages |
+| U7 | Status flow Submitted -> Acknowledged -> Under review <-> Awaiting contractor -> Resolved -> Closed or Reopened | M3 | Matrix: every status x action x role, 409/403/404 |
+| U8 | Contractor accepts = Closed | M4 | Accept test |
+| U9 | Contractor disputes within 10 days = Reopened | M4 | Window boundary tests (A7) |
+| U10 | Resolved with no reply for 10 working days closes by itself | M4, M5 | Auto-close worker test at boundary |
+
+## Core requirements
+| ID | PDF requirement | Chunk | Test / evidence |
+|---|---|---|---|
+| R1a | Routing table category + package -> officer per level | M3 | Routing resolution test |
+| R1b | Admin can edit it | M8 | Admin edit test |
+| R1c | Change applies only to new; existing keep officer | M3 | Edit route, old unchanged, new uses new |
+| R2a | L1 acknowledge in 2, resolve in 7 | M2, M4 | Calculator table (file 08) |
+| R2b | L2 and L3 5 working days each | M2, M5 | Escalation due-date tests |
+| R2c | Skip Sundays, 2nd and 4th Saturdays, DB holidays | M2 | Sunday, 1st-5th Saturday, holiday, consecutive off days |
+| R2d | All times IST | M2 | UTC input near IST midnight test |
+| R2e | After 18:00 counts from next working day | M2 | 17:59, 18:00, 18:01, midnight |
+| R3a | Awaiting contractor stops the clock | M4 | Pause example (k=2) |
+| R3b | Reply moves deadline by paused working days | M4 | Pause zero, across holiday, twice |
+| R3c | Screen shows original and current deadline | M8 | Component/E2E check |
+| R4a | Past deadline moves to next level with new deadline | M5 | Escalation unit + DB test |
+| R4b | After L3 Breached | M5 | breached_at set once |
+| R4c | Happens with nobody online | M5 | Worker test, no HTTP call |
+| R4d | Survives server restart | M5 | Restart test mid-run |
+| R4e | Never twice, even with two servers | M5 | Two workers in parallel, one row per level |
+| R5a | Dev mode admin screen sets server time | M5, M8 | Clock API test; DEV_MODE off = 404 |
+| R5b | All deadlines and escalations use this clock | M2 | Lint/test banning now()/new Date() in rules |
+| R5c | Panel can jump a week and watch escalation | M8 | Quick-jump buttons; scenario test |
+
+# Traceability, part 2
+
+
+## Core requirements, continued
+| ID | PDF requirement | Chunk | Test / evidence |
+|---|---|---|---|
+| R6a | Internal notes and internal attachments exist | M6 | Staff create/read test |
+| R6b | Contractor never gets them via any screen | M6, M8 | UI check, serializer allow-list test |
+| R6c | ... or API | M6 | Access matrix: every route x role, other company 404 |
+| R6d | ... or export | M6 | Search/outbox/audit/error scan tests (no internal text) |
+| R7a | Same contractor, package, category, similar subject within 30 days shows earlier one | M7 | Trigram threshold tests, day 30 vs 31 |
+| R7b | Let them link instead | M7 | Link flow test; "raise anyway" with reason |
+| R8a | Every status change and escalation writes outbox (email + in-app) | M7 | One row per event test |
+| R8b | Notifications screen | M8 | UI test |
+| R9a | Open by level and category | M8 | Fixture numbers match |
+| R9b | Ageing buckets 0-7, 8-15, 16-30, 30+ working days | M8 | Boundary fixtures (7/8, 15/16, 30/31) |
+| R9c | Breach rate per officer | M8 | Definition in file 01; fixture |
+| R9d | Average resolution in working days | M8 | Fixture with pause |
+| R10a | Audit: who, what, old, new, when for every change | M6 | Every action writes audit test |
+| R10b | Tests for calculator and escalation | M2, M5 | Suite in CI/compose |
+
+## Stretch (only after core; cut order 3,2,1)
+Acknowledgement PDF with number (1), Excel register export (2, no internal data, formula-injection safe), satisfaction rating (3). Plan: not built.
+
+## Variants (organiser assigns)
+V-A over 25 lakh starts at L2 (M9, test at 25,00,000 and 25,00,001). V-B working hours (M9, large). V-C one reopen, second to L3 3 days (M9). V-D leave and alternate, both names in history (M9). Only the assigned one is built.
+
+## Panel scenario (PDF)
+| ID | Step | Chunk | Test |
+|---|---|---|---|
+| P1 | Fri 17:00 before Monday holiday: check deadline | M2 | Fri 4 Dec 17:00 -> resolve Wed 16 Dec |
+| P2 | Awaiting contractor 2 working days, reply: moves exactly 2 | M4 | Pause test |
+| P3 | Jump past deadline, restart, jump again: one escalation per level | M5 | Scenario test, 2 workers |
+| P4 | As contractor request other company's grievance and an internal note by API | M6 | Both return 404 |
+All four run as one automated test in M10, and by hand twice.
+
+## Rules and deliverables
+| ID | PDF item | Chunk | Evidence |
+|---|---|---|---|
+| RU1 | Any stack, explain why | M1, M10 | README + slide 4 |
+| RU2 | One-command start with sample data | M1 | Clean-clone run |
+| RU3 | Automated tests for tricky rules | M2-M6 | Test report |
+| RU4 | Assumptions written down | all | README log (file 08) |
+| SUB1 | Repo with README: run, architecture, data model, assumptions | M10 | README checklist |
+| SUB2 | 3-5 min recording | M10 | Video, rough copy on day 2 |
+| SUB3 | 10-12 slides | M10 | 12 slides |
+
+## "What we look for"
+| Item | Where proven |
+|---|---|
+| Hard requirement works | Scenario test + live demo with fixed clock values |
+| Data model and architecture | File 08, slides 4-5 |
+| Your variant | M9, slide 9, tests |
+| Tests and code quality | Matrices, calculator, two-worker test; small files |
+| Security and robustness | Access matrix, audit immutability, file checks |
+| UX for real users | Plain deadlines, why-box, phone widths, disabled actions explain why |
+| Communication and live change | Interview notes per chunk, drills in file 06 |

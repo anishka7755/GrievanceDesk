@@ -80,7 +80,7 @@ All four run as one automated test in M10, and by hand twice.
 | ID | PDF item | Chunk | Evidence |
 |---|---|---|---|
 | RU1 | Any stack, explain why | M1, M10 | README + slide 4 |
-| RU2 | One-command start with sample data | M1 | Clean-clone run |
+| RU2 | One-command start with sample data | M1 | Verified locally (`npm run setup`, `npm test`, `npm start`); `compose.yaml` ready for clean-clone Docker run |
 | RU3 | Automated tests for tricky rules | M2-M6 | Test report |
 | RU4 | Assumptions written down | all | README log (file 08) |
 | SUB1 | Repo with README: run, architecture, data model, assumptions | M10 | README checklist |

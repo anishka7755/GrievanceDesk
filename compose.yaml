@@ -1,0 +1,68 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-grievance}
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-dev_only_password}
+      TZ: Asia/Kolkata
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres} -d ${POSTGRES_DB:-grievance}"]
+      interval: 3s
+      timeout: 3s
+      retries: 15
+
+  setup:
+    build: .
+    command: ["npm", "run", "setup"]
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-grievance}
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-dev_only_password}
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD:-dev_only_app_password}
+      DATABASE_URL: ${DATABASE_URL:-postgres://grievance_app:dev_only_app_password@db:5432/grievance}
+      ADMIN_DATABASE_URL: ${ADMIN_DATABASE_URL:-postgres://postgres:dev_only_password@db:5432/grievance}
+      TZ: Asia/Kolkata
+    restart: "no"
+
+  web:
+    build: .
+    command: ["npm", "run", "web"]
+    depends_on:
+      setup:
+        condition: service_completed_successfully
+    ports:
+      - "${PORT:-3000}:3000"
+    environment:
+      PORT: ${PORT:-3000}
+      DATABASE_URL: ${DATABASE_URL:-postgres://grievance_app:dev_only_app_password@db:5432/grievance}
+      ADMIN_DATABASE_URL: ${ADMIN_DATABASE_URL:-postgres://postgres:dev_only_password@db:5432/grievance}
+      SESSION_SECRET: ${SESSION_SECRET:-dev_only_change_me_32_chars_minimum}
+      DEV_MODE: ${DEV_MODE:-true}
+      UPLOAD_DIR: ${UPLOAD_DIR:-/data/uploads}
+      MAX_UPLOAD_MB: ${MAX_UPLOAD_MB:-5}
+      TZ: Asia/Kolkata
+    volumes:
+      - uploads:/data/uploads
+
+  worker:
+    build: .
+    command: ["npm", "run", "worker"]
+    depends_on:
+      setup:
+        condition: service_completed_successfully
+    environment:
+      DATABASE_URL: ${DATABASE_URL:-postgres://grievance_app:dev_only_app_password@db:5432/grievance}
+      WORKER_POLL_SECONDS: ${WORKER_POLL_SECONDS:-5}
+      TZ: Asia/Kolkata
+
+volumes:
+  pgdata:
+  uploads:

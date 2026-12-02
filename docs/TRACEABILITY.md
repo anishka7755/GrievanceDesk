@@ -11,7 +11,7 @@ Every line is PLANNED. Status stays "not proven" until the test runs and passes.
 | U3 | L1 acknowledges, asks contractor, adds internal notes, resolves with written reply | M3, M4, M6 | Transition matrix; notes test |
 | U4 | L2 and L3 receive escalated grievances | M5 | Escalation test |
 | U5 | Admin manages users, packages, routing, holidays | M8 | Admin route tests (role matrix) |
-| U6 | Seven categories | M2 | Enum test, seed covers all x packages |
+| U6 | Seven categories | M2 | Proven in `server/test/m2.calendar.test.js` (7 categories x all packages) |
 | U7 | Status flow Submitted -> Acknowledged -> Under review <-> Awaiting contractor -> Resolved -> Closed or Reopened | M3 | Matrix: every status x action x role, 409/403/404 |
 | U8 | Contractor accepts = Closed | M4 | Accept test |
 | U9 | Contractor disputes within 10 days = Reopened | M4 | Window boundary tests (A7) |
@@ -23,11 +23,11 @@ Every line is PLANNED. Status stays "not proven" until the test runs and passes.
 | R1a | Routing table category + package -> officer per level | M3 | Routing resolution test |
 | R1b | Admin can edit it | M8 | Admin edit test |
 | R1c | Change applies only to new; existing keep officer | M3 | Edit route, old unchanged, new uses new |
-| R2a | L1 acknowledge in 2, resolve in 7 | M2, M4 | Calculator table (file 08) |
-| R2b | L2 and L3 5 working days each | M2, M5 | Escalation due-date tests |
-| R2c | Skip Sundays, 2nd and 4th Saturdays, DB holidays | M2 | Sunday, 1st-5th Saturday, holiday, consecutive off days |
-| R2d | All times IST | M2 | UTC input near IST midnight test |
-| R2e | After 18:00 counts from next working day | M2 | 17:59, 18:00, 18:01, midnight |
+| R2a | L1 acknowledge in 2, resolve in 7 | M2, M4 | M2 calculator proven in `m2.calendar.test.js`; M4 persistence pending |
+| R2b | L2 and L3 5 working days each | M2, M5 | M2 calculator proven in `m2.calendar.test.js`; M5 escalation pending |
+| R2c | Skip Sundays, 2nd and 4th Saturdays, DB holidays | M2 | Proven in `m2.calendar.test.js` (1st-5th Sat, Sun, holidays, 3 off days) |
+| R2d | All times IST | M2 | Proven in `m2.calendar.test.js` (UTC input near IST midnight) |
+| R2e | After 18:00 counts from next working day | M2 | Proven in `m2.calendar.test.js` (17:59, 18:00, 18:01, midnight) |
 | R3a | Awaiting contractor stops the clock | M4 | Pause example (k=2) |
 | R3b | Reply moves deadline by paused working days | M4 | Pause zero, across holiday, twice |
 | R3c | Screen shows original and current deadline | M8 | Component/E2E check |
@@ -37,7 +37,7 @@ Every line is PLANNED. Status stays "not proven" until the test runs and passes.
 | R4d | Survives server restart | M5 | Restart test mid-run |
 | R4e | Never twice, even with two servers | M5 | Two workers in parallel, one row per level |
 | R5a | Dev mode admin screen sets server time | M5, M8 | Clock API test; DEV_MODE off = 404 |
-| R5b | All deadlines and escalations use this clock | M2 | Lint/test banning now()/new Date() in rules |
+| R5b | All deadlines and escalations use this clock | M2 | Proven in `m2.calendar.test.js` (`readClockNow` + `no-now()` guard) and `eslint.config.js` |
 | R5c | Panel can jump a week and watch escalation | M8 | Quick-jump buttons; scenario test |
 
 # Traceability, part 2
@@ -59,7 +59,7 @@ Every line is PLANNED. Status stays "not proven" until the test runs and passes.
 | R9c | Breach rate per officer | M8 | Definition in file 01; fixture |
 | R9d | Average resolution in working days | M8 | Fixture with pause |
 | R10a | Audit: who, what, old, new, when for every change | M6 | Every action writes audit test |
-| R10b | Tests for calculator and escalation | M2, M5 | Suite in CI/compose |
+| R10b | Tests for calculator and escalation | M2, M5 | M2 calculator proven in `m2.calendar.test.js`; M5 escalation pending |
 
 ## Stretch (only after core; cut order 3,2,1)
 Acknowledgement PDF with number (1), Excel register export (2, no internal data, formula-injection safe), satisfaction rating (3). Plan: not built.
@@ -70,7 +70,7 @@ V-A over 25 lakh starts at L2 (M9, test at 25,00,000 and 25,00,001). V-B working
 ## Panel scenario (PDF)
 | ID | Step | Chunk | Test |
 |---|---|---|---|
-| P1 | Fri 17:00 before Monday holiday: check deadline | M2 | Fri 4 Dec 17:00 -> resolve Wed 16 Dec |
+| P1 | Fri 17:00 before Monday holiday: check deadline | M2 | Proven in `m2.calendar.test.js` (Fri 4 Dec 17:00 -> ack Tue 8 Dec, resolve Wed 16 Dec) |
 | P2 | Awaiting contractor 2 working days, reply: moves exactly 2 | M4 | Pause test |
 | P3 | Jump past deadline, restart, jump again: one escalation per level | M5 | Scenario test, 2 workers |
 | P4 | As contractor request other company's grievance and an internal note by API | M6 | Both return 404 |

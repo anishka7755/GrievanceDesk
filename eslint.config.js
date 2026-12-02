@@ -28,6 +28,10 @@ export default [
         {
           selector: "NewExpression[callee.name='Date']",
           message: 'Domain code must use the injected clock, never new Date().'
+        },
+        {
+          selector: "CallExpression[callee.object.name='Date'][callee.property.name='now']",
+          message: 'Domain code must use the injected clock, never Date.now().'
         }
       ]
     }

@@ -42,6 +42,22 @@ export function computeInitialDeadlines({ submittedAt, level, policyByLevel, hol
 }
 
 /**
+ * Compute resolve deadline for a level starting from an event timestamp.
+ * @param {object} params
+ * @param {string | import('luxon').DateTime | Date} params.eventAt
+ * @param {number} params.level
+ * @param {Record<number, { level: number, ackDays: number | null, resolveDays: number }>} params.policyByLevel
+ * @param {Set<string>} [params.holidays]
+ * @returns {{ startDate: string, dueAt: import('luxon').DateTime }}
+ */
+function computeLevelDeadline({ eventAt, level, policyByLevel, holidays = new Set() }) {
+  const policy = getLevelPolicy(policyByLevel, level);
+  const startDate = startDateForEvent(eventAt, holidays);
+  const dueAt = endOfOfficeDay(addWorkingDays(startDate, policy.resolveDays, holidays));
+  return { startDate, dueAt };
+}
+
+/**
  * Compute new dueAt when escalating to toLevel from escalation timestamp.
  * @param {object} params
  * @param {string | import('luxon').DateTime | Date} params.escalatedAt
@@ -51,10 +67,20 @@ export function computeInitialDeadlines({ submittedAt, level, policyByLevel, hol
  * @returns {{ startDate: string, dueAt: import('luxon').DateTime }}
  */
 export function computeEscalationDeadline({ escalatedAt, toLevel, policyByLevel, holidays = new Set() }) {
-  const policy = getLevelPolicy(policyByLevel, toLevel);
-  const startDate = startDateForEvent(escalatedAt, holidays);
-  const dueAt = endOfOfficeDay(addWorkingDays(startDate, policy.resolveDays, holidays));
-  return { startDate, dueAt };
+  return computeLevelDeadline({ eventAt: escalatedAt, level: toLevel, policyByLevel, holidays });
+}
+
+/**
+ * Compute new dueAt when a contractor disputes a resolution and reopens at the same level.
+ * @param {object} params
+ * @param {string | import('luxon').DateTime | Date} params.disputedAt
+ * @param {number} params.level
+ * @param {Record<number, { level: number, ackDays: number | null, resolveDays: number }>} params.policyByLevel
+ * @param {Set<string>} [params.holidays]
+ * @returns {{ startDate: string, dueAt: import('luxon').DateTime }}
+ */
+export function computeReopenDeadline({ disputedAt, level, policyByLevel, holidays = new Set() }) {
+  return computeLevelDeadline({ eventAt: disputedAt, level, policyByLevel, holidays });
 }
 
 /**

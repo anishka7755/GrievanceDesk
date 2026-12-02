@@ -1,7 +1,6 @@
 import crypto from 'node:crypto';
 import bcrypt from 'bcrypt';
 import { AppError } from './errors.js';
-import { readClockNow } from './clockService.js';
 
 const SESSION_TTL_HOURS = 24;
 
@@ -47,19 +46,18 @@ export async function loginWithPassword(pool, { email, password }) {
     throw new AppError(401, 'invalid_credentials', 'Invalid email or password.');
   }
 
-  const clockAt = await readClockNow(pool);
-  const expiresAt = clockAt.plus({ hours: SESSION_TTL_HOURS });
   const sessionId = crypto.randomBytes(32).toString('hex');
 
-  await pool.query(
+  const { rows: sessionRows } = await pool.query(
     `INSERT INTO sessions (id, user_id, created_at, expires_at)
-     VALUES ($1, $2, $3, $4)`,
-    [sessionId, user.id, clockAt.toISO(), expiresAt.toISO()]
+     VALUES ($1, $2, clock_timestamp(), clock_timestamp() + ($3 || ' hours')::interval)
+     RETURNING expires_at`,
+    [sessionId, user.id, String(SESSION_TTL_HOURS)]
   );
 
   return {
     sessionId,
-    expiresAt: expiresAt.toJSDate(),
+    expiresAt: sessionRows[0].expires_at,
     user: sanitizeUser(user)
   };
 }
@@ -74,15 +72,14 @@ export async function getSessionUser(pool, sessionId) {
     return null;
   }
 
-  const clockAt = await readClockNow(pool);
   const { rows } = await pool.query(
     `SELECT u.id, u.name, u.email, u.role, u.company_id, u.officer_level, u.active,
             c.name AS company_name
      FROM sessions s
      JOIN users u ON u.id = s.user_id
      LEFT JOIN companies c ON c.id = u.company_id
-     WHERE s.id = $1 AND s.expires_at > $2 AND u.active = true`,
-    [sessionId, clockAt.toISO()]
+     WHERE s.id = $1 AND s.expires_at > clock_timestamp() AND u.active = true`,
+    [sessionId]
   );
 
   if (rows.length === 0) {

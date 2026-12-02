@@ -1,4 +1,11 @@
-import { computeInitialDeadlines } from '../domain/sla.js';
+import { startDateForEvent } from '../domain/calendar.js';
+import {
+  computeDisputeWindow,
+  computeInitialDeadlines,
+  computePausedExtension,
+  computeReopenDeadline,
+  isOverdue
+} from '../domain/sla.js';
 import { getCurrentOfficerId, validateTransition } from '../domain/transitions.js';
 import { determineInitialLevel } from '../domain/variant/index.js';
 import { loadHolidays, loadSlaPolicy, readClockNow } from './clockService.js';
@@ -282,8 +289,10 @@ export async function transitionGrievance(pool, { actor, grievanceId, action, pa
     }
 
     const clockAt = await readClockNow(client);
+    const holidays = await loadHolidays(client);
     const updates = ['status = $1', 'version = version + 1'];
     const values = [check.toStatus];
+    const auditExtra = {};
 
     const pushParam = (col, val) => {
       values.push(val);
@@ -297,6 +306,11 @@ export async function transitionGrievance(pool, { actor, grievanceId, action, pa
       if (!msg) {
         throw new AppError(400, 'invalid_input', 'A question message is required.');
       }
+      const pauseStartDate = startDateForEvent(clockAt, holidays);
+      pushParam('paused_at', clockAt.toISO());
+      pushParam('pause_start_date', pauseStartDate);
+      auditExtra.pauseStartDate = pauseStartDate;
+
       await client.query(
         `INSERT INTO messages (grievance_id, author_id, kind, body, created_at)
          VALUES ($1, $2, 'question', $3, $4)`,
@@ -307,6 +321,25 @@ export async function transitionGrievance(pool, { actor, grievanceId, action, pa
       if (!msg) {
         throw new AppError(400, 'invalid_input', 'A reply message is required.');
       }
+      const { pausedWorkingDays, newDueAt } = computePausedExtension({
+        currentDueAt: grievance.current_due_at,
+        pauseStartDate: grievance.pause_start_date,
+        replyAt: clockAt,
+        holidays
+      });
+      pushParam('current_due_at', newDueAt.toISO());
+      pushParam('paused_at', null);
+      pushParam('pause_start_date', null);
+      auditExtra.pausedWorkingDays = pausedWorkingDays;
+      auditExtra.currentDueAt = newDueAt.toISO();
+
+      await client.query(
+        `UPDATE assignments
+         SET due_at = $1
+         WHERE grievance_id = $2 AND cycle = $3 AND level = $4 AND ended_at IS NULL`,
+        [newDueAt.toISO(), grievanceId, grievance.cycle, grievance.level]
+      );
+
       await client.query(
         `INSERT INTO messages (grievance_id, author_id, kind, body, created_at)
          VALUES ($1, $2, 'reply', $3, $4)`,
@@ -318,8 +351,19 @@ export async function transitionGrievance(pool, { actor, grievanceId, action, pa
       if (!resolutionText) {
         throw new AppError(400, 'invalid_input', 'Resolution reply text is required.');
       }
+      const disputeUntil = computeDisputeWindow({ resolvedAt: clockAt, holidays });
       pushParam('resolved_at', clockAt.toISO());
       pushParam('resolution_text', resolutionText);
+      pushParam('dispute_until', disputeUntil.toISO());
+      auditExtra.disputeUntil = disputeUntil.toISO();
+
+      const outcome = grievance.breached_at ? 'missed' : 'met';
+      await client.query(
+        `UPDATE assignments
+         SET ended_at = $1, outcome = $2
+         WHERE grievance_id = $3 AND cycle = $4 AND level = $5 AND ended_at IS NULL`,
+        [clockAt.toISO(), outcome, grievanceId, grievance.cycle, grievance.level]
+      );
     } else if (action === 'accept') {
       pushParam('closed_at', clockAt.toISO());
     } else if (action === 'dispute') {
@@ -327,7 +371,43 @@ export async function transitionGrievance(pool, { actor, grievanceId, action, pa
       if (!reason) {
         throw new AppError(400, 'invalid_input', 'A dispute reason is required.');
       }
+      if (grievance.dispute_until && isOverdue(clockAt, grievance.dispute_until)) {
+        throw new AppError(
+          409,
+          'dispute_window_expired',
+          'The dispute window has closed.'
+        );
+      }
+
+      const policyByLevel = await loadSlaPolicy(client);
+      const { dueAt } = computeReopenDeadline({
+        disputedAt: clockAt,
+        level: grievance.level,
+        policyByLevel,
+        holidays
+      });
+      const nextCycle = grievance.cycle + 1;
+      const officerId = getCurrentOfficerId(grievance);
+
       updates.push('cycle = cycle + 1', 'reopen_count = reopen_count + 1');
+      pushParam('original_due_at', dueAt.toISO());
+      pushParam('current_due_at', dueAt.toISO());
+      pushParam('resolved_at', null);
+      pushParam('resolution_text', null);
+      pushParam('dispute_until', null);
+      pushParam('paused_at', null);
+      pushParam('pause_start_date', null);
+      pushParam('breached_at', null);
+      auditExtra.cycle = nextCycle;
+      auditExtra.currentDueAt = dueAt.toISO();
+
+      await client.query(
+        `INSERT INTO assignments (
+           grievance_id, cycle, level, officer_id, started_at, due_at, original_due_at
+         ) VALUES ($1, $2, $3, $4, $5, $6, $7)`,
+        [grievanceId, nextCycle, grievance.level, officerId, clockAt.toISO(), dueAt.toISO(), dueAt.toISO()]
+      );
+
       await client.query(
         `INSERT INTO messages (grievance_id, author_id, kind, body, created_at)
          VALUES ($1, $2, 'dispute', $3, $4)`,
@@ -349,7 +429,7 @@ export async function transitionGrievance(pool, { actor, grievanceId, action, pa
         `grievance.${action}`,
         String(grievanceId),
         JSON.stringify({ status: grievance.status, version: grievance.version }),
-        JSON.stringify({ status: check.toStatus, version: grievance.version + 1 }),
+        JSON.stringify({ status: check.toStatus, version: grievance.version + 1, ...auditExtra }),
         clockAt.toISO()
       ]
     );
@@ -359,6 +439,66 @@ export async function transitionGrievance(pool, { actor, grievanceId, action, pa
     ]);
     await client.query('COMMIT');
     return serializeForActor(updatedRows[0], actor);
+  } catch (err) {
+    await client.query('ROLLBACK');
+    throw err;
+  } finally {
+    client.release();
+  }
+}
+
+/**
+ * Auto-close Resolved grievances whose dispute window has expired (clockAt > dispute_until).
+ * Uses FOR UPDATE SKIP LOCKED so concurrent workers do not double-close.
+ * @param {import('pg').Pool} pool
+ * @returns {Promise<number>} Number of grievances closed.
+ */
+export async function autoCloseExpiredResolved(pool) {
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+    const clockAt = await readClockNow(client);
+
+    const { rows } = await client.query(
+      `SELECT id, status, version, dispute_until
+       FROM grievances
+       WHERE status = 'Resolved'
+         AND dispute_until IS NOT NULL
+         AND dispute_until < $1::timestamptz
+       FOR UPDATE SKIP LOCKED`,
+      [clockAt.toISO()]
+    );
+
+    let closedCount = 0;
+    for (const row of rows) {
+      if (!isOverdue(clockAt, row.dispute_until)) {
+        continue;
+      }
+
+      await client.query(
+        `UPDATE grievances
+         SET status = 'Closed',
+             closed_at = $1,
+             version = version + 1
+         WHERE id = $2`,
+        [clockAt.toISO(), row.id]
+      );
+
+      await client.query(
+        `INSERT INTO audit_log (actor_id, action, entity, entity_id, old, new, clock_at, visibility)
+         VALUES (NULL, 'grievance.auto_close', 'grievance', $1, $2, $3, $4, 'all')`,
+        [
+          String(row.id),
+          JSON.stringify({ status: row.status, version: row.version }),
+          JSON.stringify({ status: 'Closed', version: row.version + 1, closedAt: clockAt.toISO() }),
+          clockAt.toISO()
+        ]
+      );
+      closedCount += 1;
+    }
+
+    await client.query('COMMIT');
+    return closedCount;
   } catch (err) {
     await client.query('ROLLBACK');
     throw err;

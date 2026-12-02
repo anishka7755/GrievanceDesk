@@ -13,9 +13,9 @@ Every line is PLANNED. Status stays "not proven" until the test runs and passes.
 | U5 | Admin manages users, packages, routing, holidays | M8 | Admin route tests (role matrix) |
 | U6 | Seven categories | M2 | Proven in `server/test/m2.calendar.test.js` (7 categories x all packages) |
 | U7 | Status flow Submitted -> Acknowledged -> Under review <-> Awaiting contractor -> Resolved -> Closed or Reopened | M3 | Proven in `m3.auth-grievance.test.js` (full `status x action x role` matrix, 409/403/404) |
-| U8 | Contractor accepts = Closed | M4 | Accept test |
-| U9 | Contractor disputes within 10 days = Reopened | M4 | Window boundary tests (A7) |
-| U10 | Resolved with no reply for 10 working days closes by itself | M4, M5 | Auto-close worker test at boundary |
+| U8 | Contractor accepts = Closed | M4 | Proven in `m4.deadlines-pause-window.test.js` (`accept` sets `Closed` + `closed_at`) |
+| U9 | Contractor disputes within 10 days = Reopened | M4 | Proven in `m4.deadlines-pause-window.test.js` (window boundary + reopen cycle/deadline) |
+| U10 | Resolved with no reply for 10 working days closes by itself | M4, M5 | M4 `autoCloseExpiredResolved` boundary proven in `m4.deadlines-pause-window.test.js`; M5 worker loop pending |
 
 ## Core requirements
 | ID | PDF requirement | Chunk | Test / evidence |
@@ -23,13 +23,13 @@ Every line is PLANNED. Status stays "not proven" until the test runs and passes.
 | R1a | Routing table category + package -> officer per level | M3 | Proven in `m3.auth-grievance.test.js` (route resolution + missing route 409) |
 | R1b | Admin can edit it | M3, M8 | M3 `PUT /admin/routing/:id` proven in `m3.auth-grievance.test.js`; M8 UI pending |
 | R1c | Change applies only to new; existing keep officer | M3 | Proven in `m3.auth-grievance.test.js` (old keeps copied officer, new gets updated officer) |
-| R2a | L1 acknowledge in 2, resolve in 7 | M2, M4 | M2 calculator proven in `m2.calendar.test.js`; M4 persistence pending |
+| R2a | L1 acknowledge in 2, resolve in 7 | M2, M4 | Proven in `m2.calendar.test.js` and `m4.deadlines-pause-window.test.js` (DB persistence) |
 | R2b | L2 and L3 5 working days each | M2, M5 | M2 calculator proven in `m2.calendar.test.js`; M5 escalation pending |
 | R2c | Skip Sundays, 2nd and 4th Saturdays, DB holidays | M2 | Proven in `m2.calendar.test.js` (1st-5th Sat, Sun, holidays, 3 off days) |
 | R2d | All times IST | M2 | Proven in `m2.calendar.test.js` (UTC input near IST midnight) |
 | R2e | After 18:00 counts from next working day | M2 | Proven in `m2.calendar.test.js` (17:59, 18:00, 18:01, midnight) |
-| R3a | Awaiting contractor stops the clock | M4 | Pause example (k=2) |
-| R3b | Reply moves deadline by paused working days | M4 | Pause zero, across holiday, twice |
+| R3a | Awaiting contractor stops the clock | M4 | Proven in `m4.deadlines-pause-window.test.js` (`ask` pauses + `P2` k=2) |
+| R3b | Reply moves deadline by paused working days | M4 | Proven in `m4.deadlines-pause-window.test.js` (k=0, holiday, cumulative pauses) |
 | R3c | Screen shows original and current deadline | M8 | Component/E2E check |
 | R4a | Past deadline moves to next level with new deadline | M5 | Escalation unit + DB test |
 | R4b | After L3 Breached | M5 | breached_at set once |
@@ -71,7 +71,7 @@ V-A over 25 lakh starts at L2 (M9, test at 25,00,000 and 25,00,001). V-B working
 | ID | Step | Chunk | Test |
 |---|---|---|---|
 | P1 | Fri 17:00 before Monday holiday: check deadline | M2 | Proven in `m2.calendar.test.js` (Fri 4 Dec 17:00 -> ack Tue 8 Dec, resolve Wed 16 Dec) |
-| P2 | Awaiting contractor 2 working days, reply: moves exactly 2 | M4 | Pause test |
+| P2 | Awaiting contractor 2 working days, reply: moves exactly 2 | M4 | Proven in `m4.deadlines-pause-window.test.js` (Wed 16 Dec -> Fri 18 Dec, original Wed 16 Dec) |
 | P3 | Jump past deadline, restart, jump again: one escalation per level | M5 | Scenario test, 2 workers |
 | P4 | As contractor request other company's grievance and an internal note by API | M6 | Both return 404 |
 All four run as one automated test in M10, and by hand twice.

@@ -3,24 +3,38 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import express from 'express';
 import helmet from 'helmet';
+import { ZodError } from 'zod';
 import { getAppPool } from './db/pool.js';
+import {
+  attachUser,
+  createLoginRateLimiter,
+  requireSameOrigin
+} from './middleware/auth.js';
+import { createAdminRoutingRouter } from './routes/adminRouting.js';
+import { createAuthRouter } from './routes/auth.js';
+import { createGrievancesRouter } from './routes/grievances.js';
+import { AppError } from './services/errors.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const CLIENT_DIST = path.resolve(__dirname, '../../client/dist');
 
 /**
  * Create the Express application instance.
+ * @param {{ pool?: import('pg').Pool, loginRateLimiter?: import('express').RequestHandler }} [options]
  * @returns {import('express').Express}
  */
-export function createApp() {
+export function createApp(options = {}) {
   const app = express();
+  const pool = options.pool || getAppPool();
+  const loginRateLimiter = options.loginRateLimiter || createLoginRateLimiter();
 
   app.use(helmet());
   app.use(express.json({ limit: '1mb' }));
+  app.use(requireSameOrigin);
+  app.use(attachUser(pool));
 
   app.get('/health', async (_req, res) => {
     try {
-      const pool = getAppPool();
       const { rows } = await pool.query(
         'SELECT offset_seconds FROM app_clock WHERE id = 1'
       );
@@ -31,12 +45,31 @@ export function createApp() {
     }
   });
 
+  app.use(createAuthRouter({ pool, loginRateLimiter }));
+  app.use(createGrievancesRouter({ pool }));
+  app.use(createAdminRoutingRouter({ pool }));
+
   if (fs.existsSync(CLIENT_DIST)) {
     app.use(express.static(CLIENT_DIST));
     app.get('/', (_req, res) => {
       res.sendFile(path.join(CLIENT_DIST, 'index.html'));
     });
   }
+
+  app.use((err, _req, res, _next) => {
+    if (err instanceof AppError) {
+      return res.status(err.statusCode).json({ error: err.error, reason: err.reason });
+    }
+    if (err instanceof ZodError) {
+      const issue = err.issues[0];
+      const field = issue?.path?.join('.') || 'input';
+      return res.status(400).json({
+        error: 'invalid_input',
+        reason: `${field}: ${issue?.message || 'Invalid input.'}`
+      });
+    }
+    return res.status(500).json({ error: 'internal_error', reason: 'Unexpected server error.' });
+  });
 
   return app;
 }

@@ -5,7 +5,7 @@ Status values: todo, doing, done (done only after tests passed and were run). De
 |---|---|---|---|---|---|
 | M1 | | Repo, Compose (db, setup, web, worker), lint, schema applied, idempotent seed, health route, test runner, bare client page | RU2 | Clean clone starts with one command; seed twice is safe | done |
 | M2 | CORE | Clock module, calendar, SLA calculator, no-now() guard test | R2, R5b, P1 | docs/TEST_PLAN.md T-CAL table passes | done |
-| M3 | CORE | Login, roles, sessions, raise grievance, routing copy, status machine (API only; screens come in M8) | R1, U1-U7 | Transition matrix; route edit affects new only | todo |
+| M3 | CORE | Login, roles, sessions, raise grievance, routing copy, status machine (API only; screens come in M8) | R1, U1-U7 | Transition matrix; route edit affects new only | done |
 | M4 | CORE | Acknowledge and resolve deadlines, pause, reply, dispute, accept, auto-close window | R3, U8-U10, P2 | Pause example k=2; window boundary tests | todo |
 | M5 | CORE | escalateIfDue, worker, test-clock API (DEV_MODE, admin) | R4, R5, P3 | Two workers + restart: one escalation per level | todo |
 | M6 | CORE | Internal notes and files, uploads, audit trigger and role, access matrix | R6, R10a, P4 | Matrix green; audit cannot change | todo |

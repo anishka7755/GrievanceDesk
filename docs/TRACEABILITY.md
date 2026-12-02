@@ -6,13 +6,13 @@ Every line is PLANNED. Status stays "not proven" until the test runs and passes.
 |---|---|---|---|
 | S1 | Contractors raise grievances; officers resolve on time; deadline in working days; missed = move up automatically | M2-M5 | Panel scenario test |
 | S2 | Grievances were lost as letters; client wants tracking to closure, fixed time per level, auto escalation | M3-M5 | Timeline + audit screens |
-| U1 | Contractor raises with package, category, subject, description, optional amount, reference, attachments | M3 | Raise validation tests; upload test |
+| U1 | Contractor raises with package, category, subject, description, optional amount, reference, attachments | M3, M6 | M3 raise validation/creation proven in `m3.auth-grievance.test.js`; M6 upload pending |
 | U2 | Contractor sees only own company's grievances | M6 | Access matrix |
 | U3 | L1 acknowledges, asks contractor, adds internal notes, resolves with written reply | M3, M4, M6 | Transition matrix; notes test |
 | U4 | L2 and L3 receive escalated grievances | M5 | Escalation test |
 | U5 | Admin manages users, packages, routing, holidays | M8 | Admin route tests (role matrix) |
 | U6 | Seven categories | M2 | Proven in `server/test/m2.calendar.test.js` (7 categories x all packages) |
-| U7 | Status flow Submitted -> Acknowledged -> Under review <-> Awaiting contractor -> Resolved -> Closed or Reopened | M3 | Matrix: every status x action x role, 409/403/404 |
+| U7 | Status flow Submitted -> Acknowledged -> Under review <-> Awaiting contractor -> Resolved -> Closed or Reopened | M3 | Proven in `m3.auth-grievance.test.js` (full `status x action x role` matrix, 409/403/404) |
 | U8 | Contractor accepts = Closed | M4 | Accept test |
 | U9 | Contractor disputes within 10 days = Reopened | M4 | Window boundary tests (A7) |
 | U10 | Resolved with no reply for 10 working days closes by itself | M4, M5 | Auto-close worker test at boundary |
@@ -20,9 +20,9 @@ Every line is PLANNED. Status stays "not proven" until the test runs and passes.
 ## Core requirements
 | ID | PDF requirement | Chunk | Test / evidence |
 |---|---|---|---|
-| R1a | Routing table category + package -> officer per level | M3 | Routing resolution test |
-| R1b | Admin can edit it | M8 | Admin edit test |
-| R1c | Change applies only to new; existing keep officer | M3 | Edit route, old unchanged, new uses new |
+| R1a | Routing table category + package -> officer per level | M3 | Proven in `m3.auth-grievance.test.js` (route resolution + missing route 409) |
+| R1b | Admin can edit it | M3, M8 | M3 `PUT /admin/routing/:id` proven in `m3.auth-grievance.test.js`; M8 UI pending |
+| R1c | Change applies only to new; existing keep officer | M3 | Proven in `m3.auth-grievance.test.js` (old keeps copied officer, new gets updated officer) |
 | R2a | L1 acknowledge in 2, resolve in 7 | M2, M4 | M2 calculator proven in `m2.calendar.test.js`; M4 persistence pending |
 | R2b | L2 and L3 5 working days each | M2, M5 | M2 calculator proven in `m2.calendar.test.js`; M5 escalation pending |
 | R2c | Skip Sundays, 2nd and 4th Saturdays, DB holidays | M2 | Proven in `m2.calendar.test.js` (1st-5th Sat, Sun, holidays, 3 off days) |

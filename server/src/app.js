@@ -4,12 +4,14 @@ import { fileURLToPath } from 'node:url';
 import express from 'express';
 import helmet from 'helmet';
 import { ZodError } from 'zod';
+import { loadEnv } from './config/env.js';
 import { getAppPool } from './db/pool.js';
 import {
   attachUser,
   createLoginRateLimiter,
   requireSameOrigin
 } from './middleware/auth.js';
+import { createAdminClockRouter } from './routes/adminClock.js';
 import { createAdminRoutingRouter } from './routes/adminRouting.js';
 import { createAuthRouter } from './routes/auth.js';
 import { createGrievancesRouter } from './routes/grievances.js';
@@ -26,6 +28,7 @@ const CLIENT_DIST = path.resolve(__dirname, '../../client/dist');
 export function createApp(options = {}) {
   const app = express();
   const pool = options.pool || getAppPool();
+  const devMode = options.devMode ?? loadEnv().DEV_MODE;
   const loginRateLimiter = options.loginRateLimiter || createLoginRateLimiter();
 
   app.use(helmet());
@@ -48,6 +51,9 @@ export function createApp(options = {}) {
   app.use(createAuthRouter({ pool, loginRateLimiter }));
   app.use(createGrievancesRouter({ pool }));
   app.use(createAdminRoutingRouter({ pool }));
+  if (devMode) {
+    app.use(createAdminClockRouter({ pool }));
+  }
 
   if (fs.existsSync(CLIENT_DIST)) {
     app.use(express.static(CLIENT_DIST));

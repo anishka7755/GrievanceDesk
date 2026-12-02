@@ -10,6 +10,7 @@ import { getCurrentOfficerId, validateTransition } from '../domain/transitions.j
 import { determineInitialLevel } from '../domain/variant/index.js';
 import { loadHolidays, loadSlaPolicy, readClockNow } from './clockService.js';
 import { AppError } from './errors.js';
+import { escalateIfDue, findMissedDeadline } from './escalationService.js';
 
 /**
  * Allow-list serializer for contractor responses. Never includes staff-only or internal fields.
@@ -262,6 +263,8 @@ export async function getGrievanceById(pool, { actor, grievanceId }) {
  * @param {{ actor: object, grievanceId: number, action: string, payload?: object }} params
  */
 export async function transitionGrievance(pool, { actor, grievanceId, action, payload = {} }) {
+  const escResult = await escalateIfDue(pool, grievanceId);
+
   const client = await pool.connect();
   try {
     await client.query('BEGIN');
@@ -274,6 +277,15 @@ export async function transitionGrievance(pool, { actor, grievanceId, action, pa
       throw new AppError(404, 'not_found', 'Grievance not found.');
     }
     const grievance = rows[0];
+
+    const clockAt = await readClockNow(client);
+    if ((escResult.escalated && actor.role === 'officer') || findMissedDeadline(grievance, clockAt).missed) {
+      throw new AppError(
+        409,
+        'overdue_escalated',
+        'The deadline for this grievance has passed and it has been escalated.'
+      );
+    }
 
     const check = validateTransition({ grievance, action, actor });
     if (!check.ok) {
@@ -288,7 +300,6 @@ export async function transitionGrievance(pool, { actor, grievanceId, action, pa
       );
     }
 
-    const clockAt = await readClockNow(client);
     const holidays = await loadHolidays(client);
     const updates = ['status = $1', 'version = version + 1'];
     const values = [check.toStatus];

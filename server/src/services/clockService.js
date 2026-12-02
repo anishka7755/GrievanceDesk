@@ -1,4 +1,5 @@
 import { toIstDateTime } from '../domain/clock.js';
+import { AppError } from './errors.js';
 
 /**
  * Read current business time in IST from PostgreSQL app_clock inside a transaction or pool.
@@ -46,4 +47,121 @@ export async function loadSlaPolicy(txOrPool) {
     };
   }
   return policy;
+}
+
+/**
+ * Read current test-clock state (IST timestamp and offset_seconds).
+ * @param {import('pg').Pool | import('pg').PoolClient} txOrPool
+ * @returns {Promise<{ clockAt: string, offsetSeconds: number, isTestClock: boolean }>}
+ */
+export async function getClockState(txOrPool) {
+  const { rows } = await txOrPool.query(
+    `SELECT offset_seconds,
+            (clock_timestamp() + (offset_seconds * interval '1 second')) AS clock_at
+     FROM app_clock
+     WHERE id = 1`
+  );
+  if (rows.length === 0) {
+    throw new Error('app_clock row (id = 1) is missing');
+  }
+  return {
+    clockAt: toIstDateTime(rows[0].clock_at).toISO(),
+    offsetSeconds: Number(rows[0].offset_seconds),
+    isTestClock: true
+  };
+}
+
+/**
+ * Update the database test clock (DEV_MODE admin only).
+ * Computes offset_seconds from PostgreSQL clock_timestamp() without using Node system time.
+ * @param {import('pg').Pool} pool
+ * @param {{ actorId: number, clockAt?: string, jumpDays?: number, jumpHours?: number, reset?: boolean }} params
+ */
+export async function updateTestClock(pool, { actorId, clockAt, jumpDays, jumpHours, reset }) {
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+
+    const { rows: currentRows } = await client.query(
+      `SELECT offset_seconds,
+              (clock_timestamp() + (offset_seconds * interval '1 second')) AS clock_at
+       FROM app_clock
+       WHERE id = 1
+       FOR UPDATE`
+    );
+    if (currentRows.length === 0) {
+      throw new Error('app_clock row (id = 1) is missing');
+    }
+
+    const prevOffset = Number(currentRows[0].offset_seconds);
+    const prevClock = toIstDateTime(currentRows[0].clock_at);
+
+    let updatedRows;
+    if (reset) {
+      ({ rows: updatedRows } = await client.query(
+        `UPDATE app_clock
+         SET offset_seconds = 0
+         WHERE id = 1
+         RETURNING offset_seconds,
+                   (clock_timestamp() + (offset_seconds * interval '1 second')) AS clock_at`
+      ));
+    } else if (clockAt !== undefined) {
+      let target;
+      try {
+        target = toIstDateTime(clockAt);
+      } catch {
+        throw new AppError(400, 'invalid_input', 'clockAt must be a valid ISO date/time.');
+      }
+      ({ rows: updatedRows } = await client.query(
+        `UPDATE app_clock
+         SET offset_seconds = ROUND(EXTRACT(EPOCH FROM ($1::timestamptz - clock_timestamp())))::bigint
+         WHERE id = 1
+         RETURNING offset_seconds,
+                   (clock_timestamp() + (offset_seconds * interval '1 second')) AS clock_at`,
+        [target.toISO()]
+      ));
+    } else {
+      const deltaSeconds =
+        Math.round((Number(jumpDays || 0) * 86400) + (Number(jumpHours || 0) * 3600));
+      ({ rows: updatedRows } = await client.query(
+        `UPDATE app_clock
+         SET offset_seconds = offset_seconds + $1
+         WHERE id = 1
+         RETURNING offset_seconds,
+                   (clock_timestamp() + (offset_seconds * interval '1 second')) AS clock_at`,
+        [deltaSeconds]
+      ));
+    }
+
+    const newOffset = Number(updatedRows[0].offset_seconds);
+    const newClock = toIstDateTime(updatedRows[0].clock_at);
+    const movedBackwards = newClock.toMillis() < prevClock.toMillis();
+
+    await client.query(
+      `INSERT INTO audit_log (actor_id, action, entity, entity_id, old, new, clock_at, visibility)
+       VALUES ($1, 'admin.clock_update', 'app_clock', '1', $2, $3, $4, 'staff')`,
+      [
+        actorId,
+        JSON.stringify({ offsetSeconds: prevOffset, clockAt: prevClock.toISO() }),
+        JSON.stringify({ offsetSeconds: newOffset, clockAt: newClock.toISO(), movedBackwards }),
+        newClock.toISO()
+      ]
+    );
+
+    await client.query('COMMIT');
+    return {
+      clockAt: newClock.toISO(),
+      offsetSeconds: newOffset,
+      isTestClock: true,
+      movedBackwards,
+      ...(movedBackwards
+        ? { warning: 'Clock moved backwards; past events and stored deadlines are not undone.' }
+        : {})
+    };
+  } catch (err) {
+    await client.query('ROLLBACK');
+    throw err;
+  } finally {
+    client.release();
+  }
 }

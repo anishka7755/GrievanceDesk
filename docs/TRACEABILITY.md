@@ -9,13 +9,13 @@ Every line is PLANNED. Status stays "not proven" until the test runs and passes.
 | U1 | Contractor raises with package, category, subject, description, optional amount, reference, attachments | M3, M6 | M3 raise validation/creation proven in `m3.auth-grievance.test.js`; M6 upload pending |
 | U2 | Contractor sees only own company's grievances | M6 | Access matrix |
 | U3 | L1 acknowledges, asks contractor, adds internal notes, resolves with written reply | M3, M4, M6 | Transition matrix; notes test |
-| U4 | L2 and L3 receive escalated grievances | M5 | Escalation test |
+| U4 | L2 and L3 receive escalated grievances | M5 | Proven in `m5.escalation-clock.test.js` (L1 -> L2 -> L3 escalation + assignments) |
 | U5 | Admin manages users, packages, routing, holidays | M8 | Admin route tests (role matrix) |
 | U6 | Seven categories | M2 | Proven in `server/test/m2.calendar.test.js` (7 categories x all packages) |
 | U7 | Status flow Submitted -> Acknowledged -> Under review <-> Awaiting contractor -> Resolved -> Closed or Reopened | M3 | Proven in `m3.auth-grievance.test.js` (full `status x action x role` matrix, 409/403/404) |
 | U8 | Contractor accepts = Closed | M4 | Proven in `m4.deadlines-pause-window.test.js` (`accept` sets `Closed` + `closed_at`) |
 | U9 | Contractor disputes within 10 days = Reopened | M4 | Proven in `m4.deadlines-pause-window.test.js` (window boundary + reopen cycle/deadline) |
-| U10 | Resolved with no reply for 10 working days closes by itself | M4, M5 | M4 `autoCloseExpiredResolved` boundary proven in `m4.deadlines-pause-window.test.js`; M5 worker loop pending |
+| U10 | Resolved with no reply for 10 working days closes by itself | M4, M5 | Proven in `m4.deadlines-pause-window.test.js` and `m5.escalation-clock.test.js` (`runWorkerTick` calls `autoCloseExpiredResolved`) |
 
 ## Core requirements
 | ID | PDF requirement | Chunk | Test / evidence |
@@ -24,19 +24,19 @@ Every line is PLANNED. Status stays "not proven" until the test runs and passes.
 | R1b | Admin can edit it | M3, M8 | M3 `PUT /admin/routing/:id` proven in `m3.auth-grievance.test.js`; M8 UI pending |
 | R1c | Change applies only to new; existing keep officer | M3 | Proven in `m3.auth-grievance.test.js` (old keeps copied officer, new gets updated officer) |
 | R2a | L1 acknowledge in 2, resolve in 7 | M2, M4 | Proven in `m2.calendar.test.js` and `m4.deadlines-pause-window.test.js` (DB persistence) |
-| R2b | L2 and L3 5 working days each | M2, M5 | M2 calculator proven in `m2.calendar.test.js`; M5 escalation pending |
+| R2b | L2 and L3 5 working days each | M2, M5 | Proven in `m2.calendar.test.js` and `m5.escalation-clock.test.js` (L2/L3 5-day escalation deadlines) |
 | R2c | Skip Sundays, 2nd and 4th Saturdays, DB holidays | M2 | Proven in `m2.calendar.test.js` (1st-5th Sat, Sun, holidays, 3 off days) |
 | R2d | All times IST | M2 | Proven in `m2.calendar.test.js` (UTC input near IST midnight) |
 | R2e | After 18:00 counts from next working day | M2 | Proven in `m2.calendar.test.js` (17:59, 18:00, 18:01, midnight) |
 | R3a | Awaiting contractor stops the clock | M4 | Proven in `m4.deadlines-pause-window.test.js` (`ask` pauses + `P2` k=2) |
 | R3b | Reply moves deadline by paused working days | M4 | Proven in `m4.deadlines-pause-window.test.js` (k=0, holiday, cumulative pauses) |
 | R3c | Screen shows original and current deadline | M8 | Component/E2E check |
-| R4a | Past deadline moves to next level with new deadline | M5 | Escalation unit + DB test |
-| R4b | After L3 Breached | M5 | breached_at set once |
-| R4c | Happens with nobody online | M5 | Worker test, no HTTP call |
-| R4d | Survives server restart | M5 | Restart test mid-run |
-| R4e | Never twice, even with two servers | M5 | Two workers in parallel, one row per level |
-| R5a | Dev mode admin screen sets server time | M5, M8 | Clock API test; DEV_MODE off = 404 |
+| R4a | Past deadline moves to next level with new deadline | M5 | Proven in `m5.escalation-clock.test.js` (ack and resolve overdue escalations) |
+| R4b | After L3 Breached | M5 | Proven in `m5.escalation-clock.test.js` (`breached_at` set once at L3, stays open) |
+| R4c | Happens with nobody online | M5 | Proven in `m5.escalation-clock.test.js` (`runWorkerTick` with no HTTP request) |
+| R4d | Survives server restart | M5 | Proven in `m5.escalation-clock.test.js` (restart tick does not duplicate) |
+| R4e | Never twice, even with two servers | M5 | Proven in `m5.escalation-clock.test.js` (two concurrent `runWorkerTick` calls -> 1 escalation) |
+| R5a | Dev mode admin screen sets server time | M5, M8 | M5 `GET`/`PUT /admin/clock` (`DEV_MODE=false` -> 404) proven in `m5.escalation-clock.test.js`; M8 UI pending |
 | R5b | All deadlines and escalations use this clock | M2 | Proven in `m2.calendar.test.js` (`readClockNow` + `no-now()` guard) and `eslint.config.js` |
 | R5c | Panel can jump a week and watch escalation | M8 | Quick-jump buttons; scenario test |
 
@@ -59,7 +59,7 @@ Every line is PLANNED. Status stays "not proven" until the test runs and passes.
 | R9c | Breach rate per officer | M8 | Definition in file 01; fixture |
 | R9d | Average resolution in working days | M8 | Fixture with pause |
 | R10a | Audit: who, what, old, new, when for every change | M6 | Every action writes audit test |
-| R10b | Tests for calculator and escalation | M2, M5 | M2 calculator proven in `m2.calendar.test.js`; M5 escalation pending |
+| R10b | Tests for calculator and escalation | M2, M5 | Proven in `m2.calendar.test.js` and `m5.escalation-clock.test.js` |
 
 ## Stretch (only after core; cut order 3,2,1)
 Acknowledgement PDF with number (1), Excel register export (2, no internal data, formula-injection safe), satisfaction rating (3). Plan: not built.
@@ -72,7 +72,7 @@ V-A over 25 lakh starts at L2 (M9, test at 25,00,000 and 25,00,001). V-B working
 |---|---|---|---|
 | P1 | Fri 17:00 before Monday holiday: check deadline | M2 | Proven in `m2.calendar.test.js` (Fri 4 Dec 17:00 -> ack Tue 8 Dec, resolve Wed 16 Dec) |
 | P2 | Awaiting contractor 2 working days, reply: moves exactly 2 | M4 | Proven in `m4.deadlines-pause-window.test.js` (Wed 16 Dec -> Fri 18 Dec, original Wed 16 Dec) |
-| P3 | Jump past deadline, restart, jump again: one escalation per level | M5 | Scenario test, 2 workers |
+| P3 | Jump past deadline, restart, jump again: one escalation per level | M5 | Proven in `m5.escalation-clock.test.js` (concurrent workers + restart + L1->L2->L3->Breached) |
 | P4 | As contractor request other company's grievance and an internal note by API | M6 | Both return 404 |
 All four run as one automated test in M10, and by hand twice.
 

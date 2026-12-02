@@ -1,0 +1,90 @@
+<!-- staff_dashboard part 3 of 10; inside: body/main.w-full.pt-24/div.max-w-[1320px].mx-auto/div.flex.flex-col/div.grid.grid-cols-1 -->
+<div class="lg:col-span-5 bg-surface-container-lowest rounded-xl p-space-lg shadow-sm flex flex-col justify-between">
+<div>
+<div class="flex items-center justify-between mb-space-md">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-primary text-[20px]">account_tree</span>
+<h2 class="font-headline-sm text-headline-sm text-on-surface">Open Grievances by Level</h2>
+</div>
+<span class="font-label-sm text-label-sm px-2 py-0.5 bg-surface-container-high rounded-full text-on-surface-variant font-semibold">10 Total Open</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mb-space-lg">Escalation tiers. Grievances transfer upward upon breach of prescribed response deadlines.</p>
+<!-- Metric Bars -->
+<div class="space-y-space-md">
+<!-- Level 1 -->
+<div class="cursor-pointer group p-space-sm rounded-lg hover:bg-surface-container transition-all" onclick="selectLevel('L1')">
+<div class="flex items-center justify-between mb-1.5">
+<div class="flex items-center gap-2">
+<span class="w-6 h-6 rounded bg-primary-container text-on-primary-container flex items-center justify-center font-label-sm text-label-sm font-bold">1</span>
+<span class="font-label-lg text-label-lg text-on-surface font-semibold group-hover:text-primary">Level 1: Package Engineer Desk</span>
+</div>
+<div class="flex items-center gap-2">
+<span class="font-headline-sm text-headline-sm text-primary font-bold">6</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">open</span>
+</div>
+</div>
+<!-- Progress Bar -->
+<div class="w-full bg-surface-container-high h-2.5 rounded-full overflow-hidden">
+<div class="bg-primary h-full rounded-full transition-all duration-500" style="width: 60%"></div>
+</div>
+<div class="flex justify-between items-center mt-1 text-on-surface-variant font-label-sm text-label-sm">
+<span>Standard 7-day initial disposal window</span>
+<span class="text-primary font-medium group-hover:underline">Inspect 6 dockets →</span>
+</div>
+</div>
+<!-- Level 2 -->
+<div class="cursor-pointer group p-space-sm rounded-lg hover:bg-surface-container transition-all" onclick="selectLevel('L2')">
+<div class="flex items-center justify-between mb-1.5">
+<div class="flex items-center gap-2">
+<span class="w-6 h-6 rounded bg-secondary-fixed text-on-secondary-fixed flex items-center justify-center font-label-sm text-label-sm font-bold">2</span>
+<span class="font-label-lg text-label-lg text-on-surface font-semibold group-hover:text-primary">Level 2: Project Director</span>
+<span class="px-2 py-0.5 rounded-full bg-error-container text-error text-[11px] font-bold flex items-center gap-1">
+                  ▲ Level 2
+                </span>
+</div>
+<div class="flex items-center gap-2">
+<span class="font-headline-sm text-headline-sm text-primary font-bold">3</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">open</span>
+</div>
+</div>
+<!-- Progress Bar -->
+<div class="w-full bg-surface-container-high h-2.5 rounded-full overflow-hidden">
+<div class="bg-secondary h-full rounded-full transition-all duration-500" style="width: 30%"></div>
+</div>
+<div class="flex justify-between items-center mt-1 text-on-surface-variant font-label-sm text-label-sm">
+<span>Escalated from L1 package review</span>
+<span class="text-primary font-medium group-hover:underline">Inspect 3 dockets →</span>
+</div>
+</div>
+<!-- Level 3 -->
+<div class="cursor-pointer group p-space-sm rounded-lg hover:bg-surface-container transition-all" onclick="selectLevel('L3')">
+<div class="flex items-center justify-between mb-1.5">
+<div class="flex items-center gap-2">
+<span class="w-6 h-6 rounded bg-tertiary-container text-on-tertiary-container flex items-center justify-center font-label-sm text-label-sm font-bold">3</span>
+<span class="font-label-lg text-label-lg text-on-surface font-semibold group-hover:text-primary">Level 3: Chief Engineer</span>
+<span class="px-2 py-0.5 rounded-full bg-error-container text-error text-[11px] font-bold flex items-center gap-1">
+                  ▲ Level 3
+                </span>
+</div>
+<div class="flex items-center gap-2">
+<span class="font-headline-sm text-headline-sm text-error font-bold">1</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">open</span>
+</div>
+</div>
+<!-- Progress Bar -->
+<div class="w-full bg-surface-container-high h-2.5 rounded-full overflow-hidden">
+<div class="bg-error h-full rounded-full transition-all duration-500" style="width: 10%"></div>
+</div>
+<div class="flex justify-between items-center mt-1 text-on-surface-variant font-label-sm text-label-sm">
+<span>Escalated to Chief Engineer</span>
+<span class="text-error font-medium group-hover:underline">Inspect 1 critical docket →</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Sub-ledger bottom summary note -->
+<div class="mt-space-md pt-space-sm bg-surface-container-low p-space-sm rounded-lg flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-on-surface-variant">Active escalation rate:</span>
+<span class="font-label-lg text-label-lg text-primary font-bold">40.0% (4 / 10)</span>
+</div>
+</div>

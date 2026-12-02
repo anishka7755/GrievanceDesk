@@ -1,0 +1,69 @@
+<!-- contractor_detail_grv_2026_0006 part 4 of 5; inside: body/main.w-full.pt-24/div.max-w-[1320px].mx-auto/div.flex.flex-col -->
+<div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-on-surface/40 backdrop-blur-sm hidden transition-opacity" id="disputeModal">
+<div class="bg-surface-container-lowest rounded-2xl max-w-lg w-full p-space-xl shadow-xl flex flex-col gap-space-md relative overflow-hidden">
+<!-- Header -->
+<div class="flex items-start justify-between">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-full bg-error-container text-error flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[22px]">warning</span>
+</div>
+<div>
+<h3 class="font-headline-md text-headline-md text-on-surface">Dispute this resolution?</h3>
+<p class="font-label-sm text-label-sm text-on-surface-variant">Docket GRV-2026-0006 • Package 2</p>
+</div>
+</div>
+<button class="text-on-surface-variant hover:text-on-surface p-1 rounded-full hover:bg-surface-container" id="closeDisputeModalBtn" type="button">
+<span class="material-symbols-outlined text-[20px]">close</span>
+</button>
+</div>
+<!-- Escalation Information Folio -->
+<div class="p-space-md bg-secondary-container/30 rounded-lg flex flex-col gap-1">
+<span class="font-label-md text-label-md font-semibold text-on-secondary-container">What happens next:</span>
+<p class="font-body-sm text-body-sm text-on-secondary-container">
+          It reopens with <strong>Ravi Kulkarni (Level 1)</strong>, who gets a new deadline. You will see the new deadline on the grievance.
+        </p>
+</div>
+<!-- Reason Input Required -->
+<div class="flex flex-col gap-space-xs">
+<label class="font-label-md text-label-md text-on-surface font-semibold flex items-center justify-between" for="disputeReason">
+<span>Reason for dispute <span class="text-error">*</span></span>
+<span class="font-label-sm text-label-sm text-on-surface-variant font-normal">Required for review</span>
+</label>
+<textarea class="w-full p-space-md rounded-lg bg-surface-container-low text-on-surface placeholder:text-outline font-body-md text-body-md focus:outline-none focus:ring-2 focus:ring-error/40 resize-none" id="disputeReason" placeholder="Explain why Rev-03 is inadequate or site non-conformances that remain unresolved..." rows="4"></textarea>
+</div>
+<!-- Action Buttons -->
+<div class="flex items-center justify-end gap-space-sm pt-space-sm">
+<button class="h-11 px-space-md rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface font-label-lg text-label-lg transition-colors" id="cancelDisputeBtn" type="button">
+          Cancel
+        </button>
+<button class="h-11 px-space-lg rounded-lg bg-error hover:bg-error-container hover:text-on-error-container text-on-error font-label-lg text-label-lg transition-all shadow-sm flex items-center gap-2" id="confirmDisputeBtn" type="button">
+<span class="material-symbols-outlined text-[18px]">gavel</span>
+<span>Submit formal dispute</span>
+</button>
+</div>
+</div>
+</div>
+<div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-on-surface/40 backdrop-blur-sm hidden transition-opacity" id="acceptModal">
+<div class="bg-surface-container-lowest rounded-2xl max-w-md w-full p-space-xl shadow-xl flex flex-col gap-space-md relative">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-full bg-secondary-container text-on-secondary-container flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[22px]">check_circle</span>
+</div>
+<div>
+<h3 class="font-headline-md text-headline-md text-on-surface">Accept resolution?</h3>
+<p class="font-label-sm text-label-sm text-on-surface-variant">Confirm drawing NLR-STR-CUL-014 Rev-03</p>
+</div>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant">
+        By accepting, this grievance docket will transition to <strong class="text-on-surface">Closed</strong>. Sharma Infra confirms receipt of verified drawings for KM 14+150.
+      </p>
+<div class="flex items-center justify-end gap-space-sm pt-space-sm">
+<button class="h-11 px-space-md rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface font-label-lg text-label-lg transition-colors" id="cancelAcceptBtn" type="button">
+          Return
+        </button>
+<button class="h-11 px-space-lg rounded-lg bg-primary hover:bg-primary-container text-on-primary font-label-lg text-label-lg transition-all shadow-sm" id="confirmAcceptBtn" type="button">
+          Confirm and close docket
+        </button>
+</div>
+</div>
+</div>

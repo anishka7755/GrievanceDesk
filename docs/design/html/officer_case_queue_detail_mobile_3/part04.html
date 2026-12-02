@@ -1,0 +1,40 @@
+<!-- officer_case_queue_detail_mobile_3 part 4 of 4; inside: body/ -->
+<footer class="w-full max-w-xl mx-auto text-center py-4 px-3 text-[11px] text-ink-muted border-t border-borderhair/60">
+<p>Grievance Desk. Prototype with sample data only. All animations 400 to 700 ms, none essential. A reduce motion setting turns them off.</p>
+</footer>
+<div class="fixed inset-0 z-50 bg-ink/50 backdrop-blur-xs hidden flex-col justify-end" id="determination-modal">
+<div class="w-full max-w-xl mx-auto bg-sheet rounded-t-2xl border-t border-borderhair p-4 shadow-2xl flex flex-col gap-3 max-h-[90vh] overflow-y-auto">
+<div class="w-10 h-1 bg-borderhair rounded-full self-center"></div>
+<div class="flex items-start justify-between gap-2 border-b border-borderhair pb-2">
+<div>
+<span class="text-[10px] font-bold uppercase tracking-wider text-primary">Written Reply</span>
+<h3 class="font-headline text-[18px] font-bold text-ink">Grievance GRV-2026-0012</h3>
+</div>
+<button class="w-8 h-8 rounded-full bg-paper hover:bg-borderhair flex items-center justify-center text-ink-muted" id="close-modal-btn" type="button">
+<span class="material-symbols-outlined text-[18px]">close</span>
+</button>
+</div>
+<div class="flex flex-col gap-2.5 text-[12px]">
+<div>
+<label class="block font-semibold text-ink mb-1">Resolution Category</label>
+<select class="w-full h-10 px-2.5 bg-paper border border-borderhair rounded text-[12px] text-ink focus:border-primary focus:ring-0">
+<option>Resolve: Partial release ₹4,10,000 (Withhold ₹70,000 pending receipts)</option>
+<option>Resolve: Full approval &amp; payment release (₹4,80,000)</option>
+<option>Resolve: Reject claim with written reasons</option>
+</select>
+</div>
+<div>
+<label class="block font-semibold text-ink mb-1">Written Reply</label>
+<textarea class="w-full p-2.5 bg-paper border border-borderhair rounded text-[12px] text-ink focus:border-primary focus:ring-0 leading-relaxed" rows="4">Following verification of site compaction logs, Running Bill 14 is approved for payment of ₹4,10,000. Balance sum of ₹70,000 remains withheld pending submission of royalty receipts within 15 days.</textarea>
+</div>
+<div class="p-2 rounded bg-paper border border-borderhair flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-[18px]">verified</span>
+<span class="text-[11px] text-ink-muted">Reviewing Officer: <strong class="text-ink">Ravi Kulkarni (Level 1)</strong></span>
+</div>
+<div class="grid grid-cols-2 gap-2 pt-1">
+<button class="h-11 rounded-lg border border-borderhair bg-paper hover:bg-sheet text-ink font-semibold text-[13px] whitespace-nowrap" id="cancel-modal-btn" type="button">Cancel</button>
+<button class="h-11 rounded-lg bg-primary hover:bg-primary-dark text-white font-semibold text-[13px] shadow-sm whitespace-nowrap" id="seal-order-btn" type="button">Dispatch Written Reply</button>
+</div>
+</div>
+</div>
+</div>

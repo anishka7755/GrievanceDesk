@@ -6,9 +6,9 @@ Every line is PLANNED. Status stays "not proven" until the test runs and passes.
 |---|---|---|---|
 | S1 | Contractors raise grievances; officers resolve on time; deadline in working days; missed = move up automatically | M2-M5 | Panel scenario test |
 | S2 | Grievances were lost as letters; client wants tracking to closure, fixed time per level, auto escalation | M3-M5 | Timeline + audit screens |
-| U1 | Contractor raises with package, category, subject, description, optional amount, reference, attachments | M3, M6 | M3 raise validation/creation proven in `m3.auth-grievance.test.js`; M6 upload pending |
-| U2 | Contractor sees only own company's grievances | M6 | Access matrix |
-| U3 | L1 acknowledges, asks contractor, adds internal notes, resolves with written reply | M3, M4, M6 | Transition matrix; notes test |
+| U1 | Contractor raises with package, category, subject, description, optional amount, reference, attachments | M3, M6 | Proven in `m3.auth-grievance.test.js` (raise) and `m6.security-audit.test.js` (public attachments upload/download) |
+| U2 | Contractor sees only own company's grievances | M6 | Proven in `m6.security-audit.test.js` (other company gets 404 across all endpoints) |
+| U3 | L1 acknowledges, asks contractor, adds internal notes, resolves with written reply | M3, M4, M6 | Proven in `m3.auth-grievance.test.js`, `m4.deadlines-pause-window.test.js`, and `m6.security-audit.test.js` (internal notes) |
 | U4 | L2 and L3 receive escalated grievances | M5 | Proven in `m5.escalation-clock.test.js` (L1 -> L2 -> L3 escalation + assignments) |
 | U5 | Admin manages users, packages, routing, holidays | M8 | Admin route tests (role matrix) |
 | U6 | Seven categories | M2 | Proven in `server/test/m2.calendar.test.js` (7 categories x all packages) |
@@ -46,10 +46,10 @@ Every line is PLANNED. Status stays "not proven" until the test runs and passes.
 ## Core requirements, continued
 | ID | PDF requirement | Chunk | Test / evidence |
 |---|---|---|---|
-| R6a | Internal notes and internal attachments exist | M6 | Staff create/read test |
-| R6b | Contractor never gets them via any screen | M6, M8 | UI check, serializer allow-list test |
-| R6c | ... or API | M6 | Access matrix: every route x role, other company 404 |
-| R6d | ... or export | M6 | Search/outbox/audit/error scan tests (no internal text) |
+| R6a | Internal notes and internal attachments exist | M6 | Proven in `m6.security-audit.test.js` (staff create/read/download internal notes and attachments) |
+| R6b | Contractor never gets them via any screen | M6, M8 | M6 serializer & 404 isolation proven in `m6.security-audit.test.js`; M8 UI pending |
+| R6c | ... or API | M6 | Proven in `m6.security-audit.test.js` (access matrix: own/other contractor 404, unassigned officer 403) |
+| R6d | ... or export | M6 | Proven in `m6.security-audit.test.js` (staff-only audit entries and internal text excluded from contractor history) |
 | R7a | Same contractor, package, category, similar subject within 30 days shows earlier one | M7 | Trigram threshold tests, day 30 vs 31 |
 | R7b | Let them link instead | M7 | Link flow test; "raise anyway" with reason |
 | R8a | Every status change and escalation writes outbox (email + in-app) | M7 | One row per event test |
@@ -58,7 +58,7 @@ Every line is PLANNED. Status stays "not proven" until the test runs and passes.
 | R9b | Ageing buckets 0-7, 8-15, 16-30, 30+ working days | M8 | Boundary fixtures (7/8, 15/16, 30/31) |
 | R9c | Breach rate per officer | M8 | Definition in file 01; fixture |
 | R9d | Average resolution in working days | M8 | Fixture with pause |
-| R10a | Audit: who, what, old, new, when for every change | M6 | Every action writes audit test |
+| R10a | Audit: who, what, old, new, when for every change | M6 | Proven in `m6.security-audit.test.js` (audit rows, rollback atomicity, role + trigger immutability) |
 | R10b | Tests for calculator and escalation | M2, M5 | Proven in `m2.calendar.test.js` and `m5.escalation-clock.test.js` |
 
 ## Stretch (only after core; cut order 3,2,1)
@@ -73,7 +73,7 @@ V-A over 25 lakh starts at L2 (M9, test at 25,00,000 and 25,00,001). V-B working
 | P1 | Fri 17:00 before Monday holiday: check deadline | M2 | Proven in `m2.calendar.test.js` (Fri 4 Dec 17:00 -> ack Tue 8 Dec, resolve Wed 16 Dec) |
 | P2 | Awaiting contractor 2 working days, reply: moves exactly 2 | M4 | Proven in `m4.deadlines-pause-window.test.js` (Wed 16 Dec -> Fri 18 Dec, original Wed 16 Dec) |
 | P3 | Jump past deadline, restart, jump again: one escalation per level | M5 | Proven in `m5.escalation-clock.test.js` (concurrent workers + restart + L1->L2->L3->Breached) |
-| P4 | As contractor request other company's grievance and an internal note by API | M6 | Both return 404 |
+| P4 | As contractor request other company's grievance and an internal note by API | M6 | Proven in `m6.security-audit.test.js` (both return 404) |
 All four run as one automated test in M10, and by hand twice.
 
 ## Rules and deliverables

@@ -8,6 +8,7 @@ import { setupDatabase } from '../src/db/setup.js';
 describe('M1 setup, idempotent seed, health route, and audit role', () => {
   beforeAll(async () => {
     await setupDatabase();
+    await getAdminPool().query('UPDATE app_clock SET offset_seconds = 0 WHERE id = 1');
   });
 
   afterAll(async () => {

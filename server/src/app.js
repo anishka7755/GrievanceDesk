@@ -3,6 +3,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import express from 'express';
 import helmet from 'helmet';
+import multer from 'multer';
 import { ZodError } from 'zod';
 import { loadEnv } from './config/env.js';
 import { getAppPool } from './db/pool.js';
@@ -15,6 +16,7 @@ import { createAdminClockRouter } from './routes/adminClock.js';
 import { createAdminRoutingRouter } from './routes/adminRouting.js';
 import { createAuthRouter } from './routes/auth.js';
 import { createGrievancesRouter } from './routes/grievances.js';
+import { createThreadRouter } from './routes/thread.js';
 import { AppError } from './services/errors.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -50,6 +52,7 @@ export function createApp(options = {}) {
 
   app.use(createAuthRouter({ pool, loginRateLimiter }));
   app.use(createGrievancesRouter({ pool }));
+  app.use(createThreadRouter({ pool, uploadOptions: options.uploadOptions }));
   app.use(createAdminRoutingRouter({ pool }));
   if (devMode) {
     app.use(createAdminClockRouter({ pool }));
@@ -65,6 +68,12 @@ export function createApp(options = {}) {
   app.use((err, _req, res, _next) => {
     if (err instanceof AppError) {
       return res.status(err.statusCode).json({ error: err.error, reason: err.reason });
+    }
+    if (err instanceof multer.MulterError) {
+      if (err.code === 'LIMIT_FILE_SIZE') {
+        return res.status(400).json({ error: 'file_too_large', reason: 'Uploaded file exceeds size limit.' });
+      }
+      return res.status(400).json({ error: 'invalid_input', reason: err.message });
     }
     if (err instanceof ZodError) {
       const issue = err.issues[0];

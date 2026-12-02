@@ -1,0 +1,127 @@
+<!-- system_states_catalog part 2 of 7; inside: body/main.w-full.pt-24/div.max-w-[1320px].mx-auto/div.flex.flex-col -->
+<div class="flex flex-col md:flex-row md:items-end justify-between gap-space-md pb-space-lg bg-surface-container-low p-space-lg rounded-xl shadow-sm">
+<div class="flex flex-col gap-space-xs">
+<div class="flex items-center gap-space-sm">
+<span class="px-space-sm py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-label-sm text-label-sm uppercase tracking-widest">Screen states</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Sample data</span>
+</div>
+<h1 class="font-headline-lg text-headline-lg text-primary tracking-tight">System States &amp; Exception Catalog</h1>
+<p class="font-body-md text-body-md text-on-surface-variant max-w-2xl">Official architectural reference for handling operational fallbacks, deadline breaches, concurrent adjudications, and session boundary faults across the grievance desk.</p>
+</div>
+<div class="flex items-center gap-space-sm self-start md:self-auto">
+<div class="flex items-center gap-1.5 px-space-md py-2 bg-surface-container-lowest rounded-lg shadow-sm text-on-surface font-label-md text-label-md">
+<span class="w-2.5 h-2.5 rounded-full bg-secondary"></span>
+<span>13 Active System Archetypes</span>
+</div>
+<button class="h-10 px-space-md bg-primary text-on-primary rounded-lg font-label-lg text-label-lg hover:bg-primary-container transition-all flex items-center gap-1.5 shadow-sm" onclick="window.scrollTo({top: 0, behavior: 'smooth'})">
+<span class="material-symbols-outlined text-[18px]">verified</span>
+<span>Audit Validated</span>
+</button>
+</div>
+</div>
+<section class="flex flex-col gap-space-md">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-sm">
+<span class="font-label-lg text-label-lg text-primary tracking-widest uppercase">Division 01</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">•</span>
+<h2 class="font-headline-sm text-headline-sm text-on-surface">Data Ingestion, Search &amp; Computation</h2>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant">3 States Documented</span>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-gutter">
+<!-- 1. Empty List State -->
+<div class="bg-surface-container-lowest rounded-xl p-space-lg flex flex-col justify-between shadow-sm relative overflow-hidden">
+<div class="absolute top-0 right-0 px-space-md py-1 bg-surface-container text-on-surface-variant font-label-sm text-label-sm rounded-bl-lg">
+          State 01 • Empty Filter
+        </div>
+<div class="flex flex-col items-center text-center pt-space-md pb-space-sm">
+<div class="w-16 h-16 rounded-full bg-surface-container-low flex items-center justify-center text-primary mb-space-md">
+<span class="material-symbols-outlined text-[32px]">folder_off</span>
+</div>
+<span class="font-label-sm text-label-sm text-secondary uppercase tracking-widest mb-1">Docket Queue Null</span>
+<h3 class="font-headline-sm text-headline-sm text-on-surface mb-2">No grievances in this filter</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant max-w-xs mb-space-lg">
+            No pending or active records match the selected isolation parameters, construction packages, or urgency levels.
+          </p>
+<button class="h-10 px-space-lg bg-surface-container-high hover:bg-surface-container-highest text-on-surface font-label-lg text-label-lg rounded-lg transition-colors flex items-center gap-2">
+<span class="material-symbols-outlined text-[18px]">filter_alt_off</span>
+<span>Clear filter</span>
+</button>
+</div>
+<div class="mt-space-md pt-space-sm bg-surface-container-low/50 -mx-space-lg -mb-space-lg px-space-lg py-2 flex items-center justify-between text-on-surface-variant font-label-sm text-label-sm">
+<span>Target: Docket ledger view</span>
+<span class="text-primary font-semibold">Self-Resolving</span>
+</div>
+</div>
+<!-- 2. Loading State: Skeleton on Ruled Paper -->
+<div class="bg-surface-container-lowest rounded-xl p-space-lg flex flex-col justify-between shadow-sm relative overflow-hidden">
+<div class="absolute top-0 right-0 px-space-md py-1 bg-surface-container text-on-surface-variant font-label-sm text-label-sm rounded-bl-lg">
+          State 02 • Shimmer Ledger
+        </div>
+<div>
+<div class="flex items-center justify-between mb-space-md">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-[20px] animate-spin">sync</span>
+<span class="font-label-md text-label-md text-primary font-semibold">Calculating working days...</span>
+</div>
+<span class="px-2 py-0.5 rounded bg-tertiary-fixed text-on-tertiary-fixed font-label-sm text-label-sm">Deadline Sync</span>
+</div>
+<!-- Ruled Paper Skeleton -->
+<div class="bg-surface-container-low rounded-lg p-space-md relative overflow-hidden flex flex-col gap-4">
+<!-- Simulated Ruled Lines Background -->
+<div class="space-y-4">
+<div class="flex items-center gap-3">
+<div class="w-20 h-4 bg-surface-container-highest rounded animate-pulse"></div>
+<div class="w-full h-4 bg-surface-container-highest rounded animate-pulse"></div>
+</div>
+<div class="flex items-center gap-3">
+<div class="w-12 h-3 bg-surface-container-high rounded animate-pulse"></div>
+<div class="w-3/4 h-3 bg-surface-container-high rounded animate-pulse"></div>
+</div>
+<div class="flex items-center gap-3">
+<div class="w-24 h-3 bg-surface-container-high rounded animate-pulse"></div>
+<div class="w-1/2 h-3 bg-surface-container-high rounded animate-pulse"></div>
+</div>
+<div class="pt-2 flex justify-between items-center">
+<div class="w-28 h-5 bg-surface-container-highest rounded animate-pulse"></div>
+<div class="w-16 h-5 bg-surface-container-highest rounded-full animate-pulse"></div>
+</div>
+</div>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-space-md">Cross-referencing government holiday calendars (2026) against resolution clock rules.</p>
+</div>
+<div class="mt-space-md pt-space-sm bg-surface-container-low/50 -mx-space-lg -mb-space-lg px-space-lg py-2 flex items-center justify-between text-on-surface-variant font-label-sm text-label-sm">
+<span>Non-blocking skeleton</span>
+<span class="text-secondary font-semibold">Active Background IO</span>
+</div>
+</div>
+<!-- 13. No Search Results State -->
+<div class="bg-surface-container-lowest rounded-xl p-space-lg flex flex-col justify-between shadow-sm relative overflow-hidden">
+<div class="absolute top-0 right-0 px-space-md py-1 bg-surface-container text-on-surface-variant font-label-sm text-label-sm rounded-bl-lg">
+          State 13 • Search Exhaustion
+        </div>
+<div class="flex flex-col items-center text-center pt-space-md pb-space-sm">
+<div class="w-16 h-16 rounded-full bg-surface-container-low flex items-center justify-center text-on-surface-variant mb-space-md">
+<span class="material-symbols-outlined text-[30px]">manage_search</span>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-widest mb-1">No results</span>
+<h3 class="font-headline-sm text-headline-sm text-on-surface mb-2">No dockets matching “drainage culvert 99”</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant max-w-xs mb-space-md">
+            Try searching by official case number (<code class="bg-surface-container px-1 py-0.5 rounded text-primary font-semibold">GRV-2026-xxxx</code>), package, or contractor name.
+          </p>
+<div class="w-full flex gap-2 justify-center">
+<button class="h-9 px-space-md bg-surface-container-high hover:bg-surface-container-highest text-on-surface font-label-md text-label-md rounded-lg transition-colors">
+              Reset Query
+            </button>
+<button class="h-9 px-space-md bg-primary text-on-primary font-label-md text-label-md rounded-lg transition-colors">
+              Advanced Query
+            </button>
+</div>
+</div>
+<div class="mt-space-md pt-space-sm bg-surface-container-low/50 -mx-space-lg -mb-space-lg px-space-lg py-2 flex items-center justify-between text-on-surface-variant font-label-sm text-label-sm">
+<span>Search input fallback</span>
+<span class="text-on-surface-variant">Query Assistance</span>
+</div>
+</div>
+</div>
+</section>

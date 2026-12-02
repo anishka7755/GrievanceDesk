@@ -38,7 +38,7 @@ Example: raised Fri 4 Dec 17:00; paused Tue 8 Dec 11:00; reply Thu 10 Dec 11:00;
 One transaction per grievance: select candidate FOR UPDATE SKIP LOCKED; re-check; insert escalations row (unique grievance, cycle, from_level) ON CONFLICT DO NOTHING; only if inserted: update grievance, assignments, audit, outbox; commit. Crash before commit leaves nothing; after commit the row prevents repeats. Poll every 5 s and at start-up. Do not use in-memory timers.
 
 ## Resolution window
-- dispute_until = 18:00 on the 10th working day after S(resolved). Dispute allowed up to then; after it the worker closes it. ASSUMPTION: "10 days" and "10 working days" in the PDF are treated as the same working-day window to avoid a gap. Ask the organiser.
+- dispute_until = 18:00 on the 10th working day after S(resolved). Dispute allowed up to then; after it the worker closes it. ASSUMPTION: "10 days" and "10 working days" in the PDF are treated as the same working-day window to avoid a gap (confirmed: 10 working days).
 - Reopen: cycle + 1, same level and officer who resolved, new deadline = that level's resolve days from S(dispute), status Reopened. Cycle lets the same level escalate again, once.
 
 ## Holidays and routing edits

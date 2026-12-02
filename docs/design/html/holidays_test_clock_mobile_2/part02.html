@@ -1,0 +1,133 @@
+<!-- holidays_test_clock_mobile_2 part 2 of 3; inside: body/main.flex-1.flex/div.flex.flex-col -->
+<div class="space-y-1">
+<h1 class="font-headline-lg text-headline-lg text-primary-container tracking-tight font-semibold">Test Clock</h1>
+<p class="font-body-md text-body-md text-on-surface-variant">Simulate project dates and observe automated deadline escalation in development mode.</p>
+</div>
+<div class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm border border-surface-container-high space-y-space-md relative overflow-hidden">
+<div class="absolute inset-x-0 top-0 h-1 bg-primary-container"></div>
+<!-- Current Test Time Display -->
+<div class="space-y-1 bg-surface-container-low p-space-md rounded-lg border border-surface-container">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-[11px] uppercase tracking-wider text-on-surface-variant font-bold flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px] text-primary">schedule</span>
+            Current Test Time
+          </span>
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-secondary-container text-on-secondary-fixed text-[11px] font-bold">
+<span class="w-1.5 h-1.5 rounded-full bg-primary animate-pulse"></span>
+            Simulating
+          </span>
+</div>
+<div class="font-headline-md text-headline-md text-primary-container tracking-tight font-semibold" id="simClockDisplay">
+          Current Test Time: Tue 15 Dec 2026, 10:00 IST
+        </div>
+</div>
+<!-- Date-time picker field pre-filled with "2026-12-15T10:00" -->
+<div class="space-y-1.5">
+<label class="block font-label-sm text-label-sm text-on-surface font-semibold" for="simTimeInput">Select Simulation Date &amp; Time</label>
+<input class="h-12 w-full px-space-md rounded-lg bg-surface-container-low border border-outline-variant text-on-surface font-body-md shadow-inner focus:outline-none focus:ring-2 focus:ring-primary-container focus:bg-surface-container-lowest transition-all" id="simTimeInput" type="datetime-local" value="2026-12-15T10:00"/>
+</div>
+<!-- Action buttons -->
+<div class="flex flex-col sm:flex-row gap-2">
+<button class="h-12 px-space-lg rounded-lg bg-[#1f5130] text-[#ffffff] font-label-lg text-label-lg font-semibold flex items-center justify-center gap-1.5 active:scale-95 transition-all shadow-sm hover:brightness-110 flex-1" onclick="setLedgerClock(document.getElementById('simTimeInput').value)" type="button">
+<span class="material-symbols-outlined text-[18px]">update</span>
+<span>Set time</span>
+</button>
+<button class="h-12 px-space-md rounded-lg bg-surface-container-high hover:bg-surface-container-highest text-on-surface font-label-lg text-label-lg font-semibold flex items-center justify-center gap-1.5 active:scale-95 transition-all shadow-sm" onclick="warpClock(1, 'day')" type="button">
+<span class="material-symbols-outlined text-[18px]">fast_forward</span>
+<span>+1 working day</span>
+</button>
+<button class="h-12 px-space-md rounded-lg bg-surface-container-high hover:bg-surface-container-highest text-on-surface font-label-lg text-label-lg font-semibold flex items-center justify-center gap-1.5 active:scale-95 transition-all shadow-sm" onclick="warpClock(7, 'day')" type="button">
+<span class="material-symbols-outlined text-[18px]">skip_next</span>
+<span>+1 week</span>
+</button>
+</div>
+<!-- Important Explanatory Note in amber/blue container -->
+<div class="rounded-lg bg-amber-50 border border-amber-200 p-space-sm sm:p-space-md flex items-start gap-2.5 text-[#504717]">
+<span class="material-symbols-outlined text-[20px] text-amber-700 shrink-0 mt-0.5" style="font-variation-settings: 'FILL' 1;">info</span>
+<div class="font-body-sm text-body-sm leading-snug">
+<strong class="font-semibold text-amber-900 block mb-0.5">Simulation Escalation Rule:</strong>
+          One jump moves each overdue grievance up one level. Jump again for the next level.
+        </div>
+</div>
+</div>
+<div class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm border border-surface-container-high space-y-space-md">
+<div class="flex items-center justify-between border-b border-surface-container pb-space-sm">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-primary-container text-[20px]">manage_history</span>
+<h2 class="font-headline-sm text-headline-sm text-on-surface tracking-tight">Recent System Events</h2>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant font-medium">Audit &amp; Escalation Log</span>
+</div>
+<div class="space-y-3" id="systemEventsLog">
+<!-- Event 1 -->
+<div class="p-space-sm rounded-lg bg-surface-container-low border border-surface-container flex items-start gap-3">
+<div class="w-8 h-8 rounded-full bg-primary-container/15 text-primary-container flex items-center justify-center shrink-0 mt-0.5">
+<span class="material-symbols-outlined text-[18px]">schedule</span>
+</div>
+<div class="flex-1 min-w-0 space-y-0.5">
+<div class="font-label-sm text-[12px] font-bold text-on-surface">Tue 15 Dec 2026, 10:00 IST</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant leading-snug">Test clock initialized at Tue 15 Dec 2026, 10:00 IST.</p>
+</div>
+</div>
+<!-- Event 2 -->
+<div class="p-space-sm rounded-lg bg-surface-container-low border border-surface-container flex items-start gap-3">
+<div class="w-8 h-8 rounded-full bg-secondary-container text-secondary flex items-center justify-center shrink-0 mt-0.5">
+<span class="material-symbols-outlined text-[18px]">play_arrow</span>
+</div>
+<div class="flex-1 min-w-0 space-y-0.5">
+<div class="flex items-center justify-between gap-1 flex-wrap">
+<span class="font-label-sm text-[12px] font-bold text-on-surface">Thu 10 Dec 2026, 3:30 pm</span>
+<span class="font-label-sm text-[11px] font-bold px-1.5 py-0.2 rounded bg-surface-container-highest text-on-surface-variant font-mono">GRV-2026-0012</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant leading-snug">
+<strong class="text-on-surface font-semibold">GRV-2026-0012:</strong> Contractor replied on bill 14. Clock resumed, deadline moved forward by 2 working days to Fri 18 Dec, 6:00 pm.
+            </p>
+</div>
+</div>
+<!-- Event 3 -->
+<div class="p-space-sm rounded-lg bg-error-container/40 border border-error/20 flex items-start gap-3">
+<div class="w-8 h-8 rounded-full bg-error text-on-error flex items-center justify-center shrink-0 mt-0.5">
+<span class="material-symbols-outlined text-[18px]">priority_high</span>
+</div>
+<div class="flex-1 min-w-0 space-y-1">
+<div class="flex items-center justify-between gap-1 flex-wrap">
+<span class="font-label-sm text-[12px] font-bold text-on-surface">Fri 11 Dec 2026, 6:00 pm</span>
+<span class="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full bg-error text-on-error font-label-sm text-[10px] font-bold tracking-wide uppercase">
+                ▲ Level 2
+              </span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface leading-snug"><strong class="font-semibold text-primary-container">GRV-2026-0004:</strong> RFI 0042 not inspected missed the Level 1 deadline on Fri 11 Dec. It moved to Meera Nair, Level 2. New deadline Mon 21 Dec, 6:00 pm.</p>
+</div>
+</div>
+<!-- Event 4 -->
+<div class="p-space-sm rounded-lg bg-surface-container-low border border-surface-container flex items-start gap-3">
+<div class="w-8 h-8 rounded-full bg-amber-100 text-amber-800 flex items-center justify-center shrink-0 mt-0.5">
+<span class="material-symbols-outlined text-[18px]">pause</span>
+</div>
+<div class="flex-1 min-w-0 space-y-0.5">
+<div class="flex items-center justify-between gap-1 flex-wrap">
+<span class="font-label-sm text-[12px] font-bold text-on-surface">Tue 8 Dec 2026, 11:00 am</span>
+<span class="font-label-sm text-[11px] font-bold px-1.5 py-0.2 rounded bg-surface-container-highest text-on-surface-variant font-mono">GRV-2026-0012</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant leading-snug">
+<strong class="text-on-surface font-semibold">GRV-2026-0012:</strong> Officer Ravi Kulkarni requested clarification. Clock paused.
+            </p>
+</div>
+</div>
+<!-- Event 5 -->
+<div class="p-space-sm rounded-lg bg-surface-container-low border border-surface-container flex items-start gap-3">
+<div class="w-8 h-8 rounded-full bg-surface-container-highest text-on-surface-variant flex items-center justify-center shrink-0 mt-0.5">
+<span class="material-symbols-outlined text-[18px]">fiber_new</span>
+</div>
+<div class="flex-1 min-w-0 space-y-0.5">
+<div class="flex items-center justify-between gap-1 flex-wrap">
+<span class="font-label-sm text-[12px] font-bold text-on-surface">Fri 4 Dec 2026, 5:00 pm</span>
+<span class="font-label-sm text-[11px] font-bold px-1.5 py-0.2 rounded bg-surface-container-highest text-on-surface-variant font-mono">GRV-2026-0012</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant leading-snug">
+<strong class="text-on-surface font-semibold">GRV-2026-0012:</strong> Grievance raised by Sharma Infra.
+            </p>
+</div>
+</div>
+</div>
+</div>

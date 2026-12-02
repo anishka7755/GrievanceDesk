@@ -8,9 +8,11 @@ Status values: todo, doing, done (done only after tests passed and were run). De
 | M3 | CORE | Login, roles, sessions, raise grievance, routing copy, status machine (API only; screens come in M8) | R1, U1-U7 | Transition matrix; route edit affects new only | done |
 | M4 | CORE | Acknowledge and resolve deadlines, pause, reply, dispute, accept, auto-close window | R3, U8-U10, P2 | Pause example k=2; window boundary tests | done |
 | M5 | CORE | escalateIfDue, worker, test-clock API (DEV_MODE, admin) | R4, R5, P3 | Two workers + restart: one escalation per level | done |
-| M6 | CORE | Internal notes and files, uploads, audit trigger and role, access matrix | R6, R10a, P4 | Matrix green; audit cannot change | todo |
+| M6 | CORE | Internal notes and files, uploads, audit trigger and role, access matrix | R6, R10a, P4 | Matrix green; audit cannot change | done |
 | M7 | | Duplicates (pg_trgm), outbox, notifications API | R7, R8 | Link flow; one outbox row per event | todo |
-| M8 | | All screens in the final design, search, dashboard API and screens, admin screens | R3c, R5c, R8b, R9 | E2E flows; widths 320 to 1440; numbers match fixtures. BLOCKED until docs/design/FINAL.md exists | todo |
+| M8a | | Shell, sign-in, contractor list, raise wizard, contractor detail, dialogs, states (needs docs/design/FINAL.md) | R3c, R9 | E2E contractor flows; states and dialogs match FINAL.md. Needs docs/design/FINAL.md | todo |
+| M8b | | Officer queue and detail, notifications (needs docs/design/FINAL.md) | R3c, R8b, R9 | E2E officer queue/detail and notifications flows. Needs docs/design/FINAL.md | todo |
+| M8c | | Dashboard, admin, test clock, responsive pass (needs docs/design/FINAL.md) | R5c, R9 | E2E dashboard/admin/clock flows; widths 320 to 1440; numbers match fixtures. Needs docs/design/FINAL.md | todo |
 | M9 | | Variant (provisional A) and its tests | Variant | Variant tests green | todo |
 | M10 | | Panel scenario test, hardening, README, slides, recording, drills | P1-P4, SUB1-3 | Clean-machine run; scenario run by hand twice | todo |
 

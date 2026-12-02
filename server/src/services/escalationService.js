@@ -1,5 +1,6 @@
 import { computeEscalationDeadline, isOverdue } from '../domain/sla.js';
 import { loadHolidays, loadSlaPolicy, readClockNow } from './clockService.js';
+import { insertOutboxPair } from './notificationService.js';
 
 const OPEN_UNPAUSED_STATUSES = ['Submitted', 'Acknowledged', 'Under review', 'Reopened'];
 
@@ -20,21 +21,6 @@ export function findMissedDeadline(row, clockAt) {
     return { missed: true, dueMissedAt: row.current_due_at, reason: 'resolve_overdue' };
   }
   return { missed: false };
-}
-
-/**
- * Insert one email row and one inapp row into the outbox in the active transaction.
- * @param {import('pg').PoolClient} client
- * @param {{ recipientId: number, event: string, grievanceId: number, title: string, body: string, createdAt: string }} params
- */
-async function insertOutboxPair(client, { recipientId, event, grievanceId, title, body, createdAt }) {
-  for (const channel of ['email', 'inapp']) {
-    await client.query(
-      `INSERT INTO outbox (recipient_id, channel, event, grievance_id, title, body, created_at)
-       VALUES ($1, $2, $3, $4, $5, $6, $7)`,
-      [recipientId, channel, event, grievanceId, title, body, createdAt]
-    );
-  }
 }
 
 /**

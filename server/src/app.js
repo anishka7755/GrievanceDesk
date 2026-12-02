@@ -16,6 +16,7 @@ import { createAdminClockRouter } from './routes/adminClock.js';
 import { createAdminRoutingRouter } from './routes/adminRouting.js';
 import { createAuthRouter } from './routes/auth.js';
 import { createGrievancesRouter } from './routes/grievances.js';
+import { createNotificationsRouter } from './routes/notifications.js';
 import { createThreadRouter } from './routes/thread.js';
 import { AppError } from './services/errors.js';
 
@@ -52,6 +53,7 @@ export function createApp(options = {}) {
 
   app.use(createAuthRouter({ pool, loginRateLimiter }));
   app.use(createGrievancesRouter({ pool }));
+  app.use(createNotificationsRouter({ pool }));
   app.use(createThreadRouter({ pool, uploadOptions: options.uploadOptions }));
   app.use(createAdminRoutingRouter({ pool }));
   if (devMode) {

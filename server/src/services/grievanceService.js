@@ -11,6 +11,7 @@ import { determineInitialLevel } from '../domain/variant/index.js';
 import { loadHolidays, loadSlaPolicy, readClockNow } from './clockService.js';
 import { AppError } from './errors.js';
 import { escalateIfDue, findMissedDeadline } from './escalationService.js';
+import { notifyStatusChange } from './notificationService.js';
 
 /**
  * Allow-list serializer for contractor responses. Never includes staff-only or internal fields.
@@ -97,6 +98,28 @@ export async function createGrievance(pool, { actor, input }) {
     const holidays = await loadHolidays(client);
     const policyByLevel = await loadSlaPolicy(client);
 
+    const duplicateReason =
+      typeof input.duplicateReason === 'string' ? input.duplicateReason.trim() : '';
+    if (input.confirmDuplicates && !duplicateReason) {
+      throw new AppError(
+        400,
+        'invalid_input',
+        'A reason is required to raise a grievance when similar grievances exist.'
+      );
+    }
+
+    let linkedToId = null;
+    if (input.linkedTo != null) {
+      const { rows: linkedRows } = await client.query(
+        'SELECT id, company_id FROM grievances WHERE id = $1',
+        [input.linkedTo]
+      );
+      if (linkedRows.length === 0 || linkedRows[0].company_id !== actor.companyId) {
+        throw new AppError(404, 'not_found', 'Linked grievance not found.');
+      }
+      linkedToId = linkedRows[0].id;
+    }
+
     const { rows: routeRows } = await client.query(
       `SELECT l1_id, l2_id, l3_id
        FROM routing_rules
@@ -128,11 +151,11 @@ export async function createGrievance(pool, { actor, input }) {
       `INSERT INTO grievances (
          number, company_id, created_by, package_id, category, subject, description,
          amount, reference, status, level, l1_id, l2_id, l3_id,
-         submitted_at, start_date, ack_due_at, original_due_at, current_due_at
+         submitted_at, start_date, ack_due_at, original_due_at, current_due_at, linked_to
        ) VALUES (
          $1, $2, $3, $4, $5, $6, $7,
          $8, $9, 'Submitted', $10, $11, $12, $13,
-         $14, $15, $16, $17, $18
+         $14, $15, $16, $17, $18, $19
        )
        RETURNING id`,
       [
@@ -153,7 +176,8 @@ export async function createGrievance(pool, { actor, input }) {
         startDate,
         ackDueAt ? ackDueAt.toISO() : null,
         dueAt.toISO(),
-        dueAt.toISO()
+        dueAt.toISO(),
+        linkedToId
       ]
     );
     const grievanceId = insertedRows[0].id;
@@ -177,7 +201,9 @@ export async function createGrievance(pool, { actor, input }) {
           status: 'Submitted',
           level: initialLevel,
           packageId: input.packageId,
-          category: input.category
+          category: input.category,
+          ...(linkedToId ? { linkedTo: linkedToId } : {}),
+          ...(duplicateReason ? { duplicateReason } : {})
         }),
         clockAt.toISO()
       ]
@@ -448,8 +474,19 @@ export async function transitionGrievance(pool, { actor, grievanceId, action, pa
     const { rows: updatedRows } = await client.query(`${GRIEVANCE_SELECT} WHERE g.id = $1`, [
       grievanceId
     ]);
+    const updatedRow = updatedRows[0];
+
+    await notifyStatusChange(client, {
+      grievance: updatedRow,
+      actorId: actor.id,
+      event: `grievance.${action}`,
+      title: `Grievance ${updatedRow.number}: ${updatedRow.status}`,
+      body: `Grievance ${updatedRow.number} (${updatedRow.subject}) moved from ${grievance.status} to ${updatedRow.status}.`,
+      createdAt: clockAt.toISO()
+    });
+
     await client.query('COMMIT');
-    return serializeForActor(updatedRows[0], actor);
+    return serializeForActor(updatedRow, actor);
   } catch (err) {
     await client.query('ROLLBACK');
     throw err;
@@ -471,7 +508,8 @@ export async function autoCloseExpiredResolved(pool) {
     const clockAt = await readClockNow(client);
 
     const { rows } = await client.query(
-      `SELECT id, status, version, dispute_until
+      `SELECT id, number, subject, company_id, level, l1_id, l2_id, l3_id,
+              status, version, dispute_until
        FROM grievances
        WHERE status = 'Resolved'
          AND dispute_until IS NOT NULL
@@ -505,11 +543,125 @@ export async function autoCloseExpiredResolved(pool) {
           clockAt.toISO()
         ]
       );
+
+      await notifyStatusChange(client, {
+        grievance: row,
+        actorId: null,
+        event: 'grievance.auto_close',
+        title: `Grievance ${row.number}: Closed`,
+        body: `Grievance ${row.number} (${row.subject}) auto-closed after the 10-working-day dispute window ended.`,
+        createdAt: clockAt.toISO()
+      });
+
       closedCount += 1;
     }
 
     await client.query('COMMIT');
     return closedCount;
+  } catch (err) {
+    await client.query('ROLLBACK');
+    throw err;
+  } finally {
+    client.release();
+  }
+}
+
+/**
+ * Find potential duplicate grievances for the same company, package, and category
+ * within the last 30 calendar days using pg_trgm similarity >= 0.4.
+ * @param {import('pg').Pool} pool
+ * @param {{ actor: { id: number, role: string, companyId: number | null }, input: { packageId: number, category: string, subject: string } }} params
+ */
+export async function checkDuplicates(pool, { actor, input }) {
+  if (actor.role !== 'contractor' || !actor.companyId) {
+    throw new AppError(403, 'forbidden', 'Only contractors can check for duplicates.');
+  }
+
+  const clockAt = await readClockNow(pool);
+  const clockDate = clockAt.setZone('Asia/Kolkata').toISODate();
+  const subject = input.subject.trim();
+
+  const { rows } = await pool.query(
+    `SELECT id, number, subject, status, level, submitted_at,
+            similarity(subject, $1) AS sim
+     FROM grievances
+     WHERE company_id = $2
+       AND package_id = $3
+       AND category = $4
+       AND (submitted_at AT TIME ZONE 'Asia/Kolkata')::date >= ($5::date - 30)
+       AND similarity(subject, $1) >= 0.4
+     ORDER BY sim DESC, id DESC
+     LIMIT 10`,
+    [subject, actor.companyId, input.packageId, input.category, clockDate]
+  );
+
+  return rows.map((row) => ({
+    id: row.id,
+    number: row.number,
+    subject: row.subject,
+    status: row.status,
+    level: row.level,
+    submittedAt: row.submitted_at,
+    similarity: Number(row.sim)
+  }));
+}
+
+/**
+ * Add a link note to an existing own-company grievance instead of raising a duplicate.
+ * @param {import('pg').Pool} pool
+ * @param {{ actor: { id: number, role: string, companyId: number | null }, grievanceId: number, body: string }} params
+ */
+export async function linkDuplicateNote(pool, { actor, grievanceId, body }) {
+  if (actor.role !== 'contractor' || !actor.companyId) {
+    throw new AppError(403, 'forbidden', 'Only contractors can link a note to a grievance.');
+  }
+
+  const text = typeof body === 'string' ? body.trim() : '';
+  if (!text) {
+    throw new AppError(400, 'invalid_input', 'A note body is required.');
+  }
+
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+
+    const { rows: grvRows } = await client.query(
+      'SELECT id, company_id FROM grievances WHERE id = $1 FOR UPDATE',
+      [grievanceId]
+    );
+    if (grvRows.length === 0 || grvRows[0].company_id !== actor.companyId) {
+      throw new AppError(404, 'not_found', 'Grievance not found.');
+    }
+
+    const clockAt = await readClockNow(client);
+    const { rows: msgRows } = await client.query(
+      `INSERT INTO messages (grievance_id, author_id, kind, body, created_at)
+       VALUES ($1, $2, 'link_note', $3, $4)
+       RETURNING id, grievance_id, author_id, kind, body, created_at`,
+      [grievanceId, actor.id, text, clockAt.toISO()]
+    );
+    const msg = msgRows[0];
+
+    await client.query(
+      `INSERT INTO audit_log (actor_id, action, entity, entity_id, old, new, clock_at, visibility)
+       VALUES ($1, 'grievance.link_note', 'grievance', $2, NULL, $3, $4, 'all')`,
+      [
+        actor.id,
+        String(grievanceId),
+        JSON.stringify({ messageId: msg.id, kind: 'link_note' }),
+        clockAt.toISO()
+      ]
+    );
+
+    await client.query('COMMIT');
+    return {
+      id: msg.id,
+      grievanceId: msg.grievance_id,
+      authorId: msg.author_id,
+      kind: msg.kind,
+      body: msg.body,
+      createdAt: msg.created_at
+    };
   } catch (err) {
     await client.query('ROLLBACK');
     throw err;

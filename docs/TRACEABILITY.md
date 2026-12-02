@@ -50,9 +50,9 @@ Every line is PLANNED. Status stays "not proven" until the test runs and passes.
 | R6b | Contractor never gets them via any screen | M6, M8 | M6 serializer & 404 isolation proven in `m6.security-audit.test.js`; M8 UI pending |
 | R6c | ... or API | M6 | Proven in `m6.security-audit.test.js` (access matrix: own/other contractor 404, unassigned officer 403) |
 | R6d | ... or export | M6 | Proven in `m6.security-audit.test.js` (staff-only audit entries and internal text excluded from contractor history) |
-| R7a | Same contractor, package, category, similar subject within 30 days shows earlier one | M7 | Trigram threshold tests, day 30 vs 31 |
-| R7b | Let them link instead | M7 | Link flow test; "raise anyway" with reason |
-| R8a | Every status change and escalation writes outbox (email + in-app) | M7 | One row per event test |
+| R7a | Same contractor, package, category, similar subject within 30 days shows earlier one | M7 | Proven in `m7.duplicates-outbox.test.js` (`pg_trgm` >= 0.4, day 30 vs 31, company/package/category isolation) |
+| R7b | Let them link instead | M7 | Proven in `m7.duplicates-outbox.test.js` (`POST /grievances/:id/link-note` + `confirmDuplicates` requires `duplicateReason`) |
+| R8a | Every status change and escalation writes outbox (email + in-app) | M7 | Proven in `m7.duplicates-outbox.test.js` (every transition + auto-close) and `m5.escalation-clock.test.js` (escalations) |
 | R8b | Notifications screen | M8 | UI test |
 | R9a | Open by level and category | M8 | Fixture numbers match |
 | R9b | Ageing buckets 0-7, 8-15, 16-30, 30+ working days | M8 | Boundary fixtures (7/8, 15/16, 30/31) |

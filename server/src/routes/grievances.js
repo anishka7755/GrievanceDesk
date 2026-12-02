@@ -4,8 +4,10 @@ import { CATEGORIES } from '../db/seed.js';
 import { requireAuth, requireRole } from '../middleware/auth.js';
 import { AppError } from '../services/errors.js';
 import {
+  checkDuplicates,
   createGrievance,
   getGrievanceById,
+  linkDuplicateNote,
   listGrievances,
   transitionGrievance
 } from '../services/grievanceService.js';
@@ -16,7 +18,20 @@ const createGrievanceSchema = z.object({
   subject: z.string().trim().min(3).max(200),
   description: z.string().trim().min(5).max(5000),
   amount: z.union([z.coerce.number().nonnegative(), z.null()]).optional(),
-  reference: z.string().trim().max(120).nullable().optional()
+  reference: z.string().trim().max(120).nullable().optional(),
+  confirmDuplicates: z.boolean().optional(),
+  duplicateReason: z.string().trim().max(1000).nullable().optional(),
+  linkedTo: z.coerce.number().int().positive().nullable().optional()
+});
+
+const checkDuplicatesSchema = z.object({
+  packageId: z.coerce.number().int().positive(),
+  category: z.enum(CATEGORIES),
+  subject: z.string().trim().min(3).max(200)
+});
+
+const linkNoteSchema = z.object({
+  body: z.string().trim().min(1).max(5000)
 });
 
 function parseId(raw) {
@@ -53,6 +68,21 @@ export function createGrievancesRouter({ pool }) {
     }
   });
 
+  router.post(
+    '/grievances/check-duplicates',
+    requireAuth,
+    requireRole('contractor'),
+    async (req, res, next) => {
+      try {
+        const input = checkDuplicatesSchema.parse(req.body);
+        const duplicates = await checkDuplicates(pool, { actor: req.user, input });
+        res.status(200).json({ duplicates });
+      } catch (err) {
+        next(err);
+      }
+    }
+  );
+
   router.post('/grievances', requireAuth, requireRole('contractor'), async (req, res, next) => {
     try {
       const input = createGrievanceSchema.parse(req.body);
@@ -72,6 +102,22 @@ export function createGrievancesRouter({ pool }) {
       next(err);
     }
   });
+
+  router.post(
+    '/grievances/:id/link-note',
+    requireAuth,
+    requireRole('contractor'),
+    async (req, res, next) => {
+      try {
+        const grievanceId = parseId(req.params.id);
+        const { body } = linkNoteSchema.parse(req.body);
+        const message = await linkDuplicateNote(pool, { actor: req.user, grievanceId, body });
+        res.status(201).json({ message });
+      } catch (err) {
+        next(err);
+      }
+    }
+  );
 
   for (const [slug, action] of Object.entries(ROUTE_TO_ACTION)) {
     router.post(`/grievances/:id/${slug}`, requireAuth, async (req, res, next) => {

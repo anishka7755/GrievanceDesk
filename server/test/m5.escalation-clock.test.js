@@ -174,7 +174,7 @@ describe('M5 escalation, worker, and test-clock API', () => {
     ]);
 
     const { rows: outboxRows } = await adminPool.query(
-      "SELECT channel, event FROM outbox WHERE grievance_id = $1 ORDER BY id",
+      "SELECT channel, event FROM outbox WHERE grievance_id = $1 AND event IN ('grievance.escalate', 'grievance.breach') ORDER BY id",
       [created.id]
     );
     expect(outboxRows.length).toBe(6);

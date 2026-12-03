@@ -9,6 +9,7 @@ import {
   FilePlus2,
   PauseCircle,
   Search,
+  SlidersHorizontal,
   X
 } from 'lucide-react';
 import { AppShell } from '../components/AppShell.jsx';
@@ -73,6 +74,7 @@ export function ContractorListPage() {
   const [tab, setTab] = useState('all');
   const [q, setQ] = useState('');
   const [category, setCategory] = useState('');
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const [page, setPage] = useState(1);
 
   const [data, setData] = useState(null);
@@ -280,25 +282,41 @@ export function ContractorListPage() {
           className="flex flex-col gap-space-sm rounded-xl border border-line bg-sheet p-space-sm shadow-xs sm:p-space-md"
         >
           <div className="flex flex-col gap-space-sm sm:flex-row sm:items-center">
-            <div className="relative flex-1">
-              <Search
-                className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-outline"
-                aria-hidden="true"
-              />
-              <input
-                type="search"
-                value={q}
-                onChange={(e) => {
-                  setQ(e.target.value);
-                  setPage(1);
-                }}
-                placeholder="Search grievance or topic…"
-                aria-label="Search grievances"
-                className="min-h-11 w-full rounded-lg border border-line bg-surface-container-low py-2 pl-9 pr-3 text-body-sm text-ink placeholder:text-outline transition focus:border-primary focus:bg-sheet focus:outline-none focus:ring-2 focus:ring-primary/20"
-              />
+            <div className="flex flex-1 items-center gap-2">
+              <div className="relative flex-1">
+                <Search
+                  className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-outline"
+                  aria-hidden="true"
+                />
+                <input
+                  type="search"
+                  value={q}
+                  onChange={(e) => {
+                    setQ(e.target.value);
+                    setPage(1);
+                  }}
+                  placeholder="Search grievance or topic…"
+                  aria-label="Search grievances"
+                  className="min-h-11 w-full rounded-lg border border-line bg-surface-container-low py-2 pl-9 pr-3 text-body-sm text-ink placeholder:text-outline transition focus:border-primary focus:bg-sheet focus:outline-none focus:ring-2 focus:ring-primary/20"
+                />
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setFiltersOpen((prev) => !prev)}
+                aria-expanded={filtersOpen}
+                className={`inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-lg border px-3 py-2 text-label-md transition sm:hidden ${
+                  filtersOpen || category
+                    ? 'border-primary bg-primary-light text-primary'
+                    : 'border-line bg-surface-container-low text-ink'
+                }`}
+              >
+                <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
+                <span>Filter{category ? ' (1)' : ''}</span>
+              </button>
             </div>
 
-            <div className="flex flex-wrap items-center gap-space-sm">
+            <div className={`${filtersOpen ? 'flex' : 'hidden'} flex-wrap items-center gap-space-sm sm:flex`}>
               <select
                 value={category}
                 onChange={(e) => {
@@ -370,7 +388,7 @@ export function ContractorListPage() {
               return (
                 <article
                   key={g.id}
-                  className={`relative flex flex-col gap-space-sm overflow-hidden rounded-xl border bg-sheet p-space-md shadow-xs transition ${
+                  className={`relative flex flex-col gap-space-sm overflow-hidden rounded-xl border bg-sheet p-space-sm shadow-xs transition sm:p-space-md ${
                     needsReply
                       ? 'border-primary/30'
                       : g.status === 'Closed'

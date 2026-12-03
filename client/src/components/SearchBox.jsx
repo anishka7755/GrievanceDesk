@@ -1,4 +1,5 @@
-import { Search, X } from 'lucide-react';
+import { useState } from 'react';
+import { Search, SlidersHorizontal, X } from 'lucide-react';
 
 const STATUS_OPTIONS = [
   'Submitted',
@@ -26,27 +27,45 @@ export function SearchBox({
   placeholder = 'Search by number, subject, reference, or package…',
   onClear
 }) {
-  const hasFilters = Boolean(q || status || level || category || packageId);
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const activeFilterCount = [status, level, category, packageId].filter(Boolean).length;
+  const hasFilters = Boolean(q || activeFilterCount > 0);
 
   return (
-    <div className="rounded-lg border border-line bg-sheet p-4">
-      <div className="flex flex-col gap-3 md:flex-row md:items-center">
-        <div className="relative flex-1">
-          <Search
-            className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-muted"
-            aria-hidden="true"
-          />
-          <input
-            type="search"
-            value={q}
-            onChange={(e) => onQChange(e.target.value)}
-            placeholder={placeholder}
-            aria-label="Search grievances"
-            className="min-h-11 w-full rounded-md border border-outline-variant bg-surface-container-lowest py-2 pl-10 pr-3 text-body-md text-ink placeholder:text-ink-muted focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
-          />
+    <div className="rounded-lg border border-line bg-sheet p-3 sm:p-4">
+      <div className="flex flex-col gap-2.5 md:flex-row md:items-center">
+        <div className="flex flex-1 items-center gap-2">
+          <div className="relative flex-1">
+            <Search
+              className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-muted"
+              aria-hidden="true"
+            />
+            <input
+              type="search"
+              value={q}
+              onChange={(e) => onQChange(e.target.value)}
+              placeholder={placeholder}
+              aria-label="Search grievances"
+              className="min-h-11 w-full rounded-md border border-outline-variant bg-surface-container-lowest py-2 pl-10 pr-3 text-body-md text-ink placeholder:text-ink-muted focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+            />
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setFiltersOpen((prev) => !prev)}
+            aria-expanded={filtersOpen}
+            className={`inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-md border px-3 py-2 text-label-md transition md:hidden ${
+              filtersOpen || activeFilterCount > 0
+                ? 'border-primary bg-primary-light text-primary'
+                : 'border-line bg-surface-container-low text-ink'
+            }`}
+          >
+            <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
+            <span>Filters{activeFilterCount > 0 ? ` (${activeFilterCount})` : ''}</span>
+          </button>
         </div>
 
-        <div className="flex flex-wrap gap-2">
+        <div className={`${filtersOpen ? 'flex' : 'hidden'} flex-wrap gap-2 md:flex`}>
           <select
             value={status}
             onChange={(e) => onStatusChange(e.target.value)}

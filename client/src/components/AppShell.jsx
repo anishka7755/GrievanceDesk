@@ -9,7 +9,6 @@ import {
   LogOut,
   Menu,
   Settings,
-  Type,
   X
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.jsx';
@@ -35,7 +34,7 @@ function getNavItems(user) {
 }
 
 export function AppShell({ children, stickyBottomBar = null }) {
-  const { user, meta, largerText, toggleLargerText, signOut } = useAuth();
+  const { user, meta, signOut } = useAuth();
   const [drawerOpen, setDrawerOpen] = useState(false);
   const navigate = useNavigate();
   const navItems = getNavItems(user);
@@ -70,7 +69,7 @@ export function AppShell({ children, stickyBottomBar = null }) {
       )}
 
       <header className="sticky top-0 z-30 border-b border-line bg-sheet/95 backdrop-blur">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-1.5 sm:py-2">
           <div className="flex min-w-0 items-center gap-3">
             <button
               type="button"
@@ -111,20 +110,6 @@ export function AppShell({ children, stickyBottomBar = null }) {
           </nav>
 
           <div className="hidden items-center gap-2 md:flex">
-            <button
-              type="button"
-              onClick={toggleLargerText}
-              aria-pressed={largerText}
-              className={`inline-flex min-h-11 items-center gap-1.5 rounded-md border px-3 py-2 text-label-md transition ${
-                largerText
-                  ? 'border-primary bg-primary-light text-primary'
-                  : 'border-line bg-surface-container-low text-ink-muted hover:text-ink'
-              }`}
-            >
-              <Type className="h-4 w-4" aria-hidden="true" />
-              <span>Larger text</span>
-            </button>
-
             {user && (
               <div className="flex items-center gap-2 pl-2">
                 <span className="max-w-40 truncate text-body-sm text-ink-muted">
@@ -211,20 +196,6 @@ export function AppShell({ children, stickyBottomBar = null }) {
           </nav>
 
           <div className="space-y-2 border-t border-line pt-3">
-            <button
-              type="button"
-              onClick={toggleLargerText}
-              aria-pressed={largerText}
-              className={`flex min-h-11 w-full items-center gap-2 rounded-md border px-3 py-2 text-label-lg ${
-                largerText
-                  ? 'border-primary bg-primary-light text-primary'
-                  : 'border-line bg-surface-container-low text-ink'
-              }`}
-            >
-              <Type className="h-4 w-4" aria-hidden="true" />
-              <span>Larger text</span>
-            </button>
-
             {user && (
               <button
                 type="button"

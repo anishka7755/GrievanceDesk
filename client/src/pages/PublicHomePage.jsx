@@ -19,10 +19,10 @@ export function PublicHomePage() {
   return (
     <div className="flex min-h-screen flex-col bg-surface font-body text-on-surface">
       <header className="sticky top-0 z-40 w-full border-b border-surface-container-high bg-surface/90 shadow-xs backdrop-blur-md">
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-space-sm px-space-md sm:px-margin">
+        <div className="mx-auto flex h-12 max-w-7xl items-center justify-between gap-space-sm px-space-md sm:h-14 sm:px-margin">
           <div className="flex min-w-0 items-center gap-space-sm">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary text-on-primary">
-              <ClipboardList className="h-5 w-5" aria-hidden="true" />
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary text-on-primary">
+              <ClipboardList className="h-4 w-4" aria-hidden="true" />
             </div>
             <div className="flex min-w-0 items-center gap-space-xs">
               <span className="truncate font-headline text-headline-sm tracking-tight text-primary">
@@ -37,7 +37,7 @@ export function PublicHomePage() {
           <div className="flex shrink-0 items-center gap-space-md">
             <Link
               to="/sign-in"
-              className="inline-flex min-h-11 items-center gap-space-xs rounded-lg bg-primary px-5 py-2.5 text-label-lg text-on-primary shadow-sm transition-colors hover:bg-primary-container"
+              className="inline-flex min-h-11 items-center gap-space-xs rounded-lg bg-primary px-4 py-1.5 text-label-md text-on-primary shadow-sm transition-colors hover:bg-primary-container"
             >
               <LogIn className="h-4 w-4" aria-hidden="true" />
               <span>Sign in</span>
@@ -49,7 +49,7 @@ export function PublicHomePage() {
       <main className="w-full flex-1">
         <div className="mx-auto max-w-7xl px-space-md sm:px-margin">
           <div className="flex flex-col">
-            <section className="grid grid-cols-1 items-center gap-gutter pb-space-xl pt-space-xl lg:grid-cols-12">
+            <section className="grid grid-cols-1 items-center gap-space-md pb-space-lg pt-space-lg md:gap-gutter md:pb-space-xl md:pt-space-xl lg:grid-cols-12">
               <div className="flex flex-col space-y-space-md lg:col-span-7">
                 <div className="inline-flex w-fit items-center gap-2 rounded-full bg-secondary-container px-3 py-1 text-label-sm font-semibold uppercase tracking-wider text-on-secondary-container">
                   <span className="h-2 w-2 animate-pulse rounded-full bg-primary" />
@@ -78,7 +78,7 @@ export function PublicHomePage() {
               </div>
 
               <div className="relative lg:col-span-5">
-                <div className="relative overflow-hidden rounded-xl border border-surface-container-high bg-surface-container-lowest p-space-lg shadow-md">
+                <div className="relative overflow-hidden rounded-xl border border-surface-container-high bg-surface-container-lowest p-space-md shadow-md sm:p-space-lg">
                   <div className="flex flex-wrap items-start justify-between gap-space-sm border-b border-surface-container pb-3">
                     <div>
                       <span className="block text-label-sm font-semibold uppercase tracking-wider text-on-surface-variant">
@@ -132,8 +132,8 @@ export function PublicHomePage() {
               </div>
             </section>
 
-            <section className="border-t border-surface-container py-space-xl">
-              <div className="mb-space-xl flex flex-col justify-between gap-space-sm md:flex-row md:items-end">
+            <section className="border-t border-surface-container py-space-lg md:py-space-xl">
+              <div className="mb-space-md flex flex-col justify-between gap-space-sm md:mb-space-xl md:flex-row md:items-end">
                 <div>
                   <span className="text-label-md font-semibold uppercase tracking-wider text-primary">
                     Milestone Workflow
@@ -147,9 +147,9 @@ export function PublicHomePage() {
                 </p>
               </div>
 
-              <div className="grid grid-cols-1 gap-gutter md:grid-cols-2 lg:grid-cols-4">
-                <div className="relative flex flex-col justify-between rounded-xl border border-surface-container-high bg-surface-container-lowest p-space-lg shadow-sm transition-shadow hover:shadow-md">
-                  <div className="absolute right-4 top-4 select-none font-headline text-display-lg font-bold text-surface-container">
+              <div className="grid grid-cols-2 gap-space-sm sm:gap-space-md lg:grid-cols-4 lg:gap-gutter">
+                <div className="relative flex min-w-0 flex-col justify-between rounded-xl border border-surface-container-high bg-surface-container-lowest p-space-sm shadow-sm transition-shadow hover:shadow-md sm:p-space-lg">
+                  <div className="absolute right-3 top-3 select-none font-headline text-headline-md font-bold text-surface-container sm:right-4 sm:top-4 sm:text-display-lg">
                     01
                   </div>
                   <div>
@@ -173,8 +173,8 @@ export function PublicHomePage() {
                   </div>
                 </div>
 
-                <div className="relative flex flex-col justify-between rounded-xl border border-surface-container-high bg-surface-container-lowest p-space-lg shadow-sm transition-shadow hover:shadow-md">
-                  <div className="absolute right-4 top-4 select-none font-headline text-display-lg font-bold text-surface-container">
+                <div className="relative flex min-w-0 flex-col justify-between rounded-xl border border-surface-container-high bg-surface-container-lowest p-space-sm shadow-sm transition-shadow hover:shadow-md sm:p-space-lg">
+                  <div className="absolute right-3 top-3 select-none font-headline text-headline-md font-bold text-surface-container sm:right-4 sm:top-4 sm:text-display-lg">
                     02
                   </div>
                   <div>
@@ -201,8 +201,8 @@ export function PublicHomePage() {
                   </div>
                 </div>
 
-                <div className="relative flex flex-col justify-between rounded-xl border border-surface-container-high bg-surface-container-lowest p-space-lg shadow-sm transition-shadow hover:shadow-md">
-                  <div className="absolute right-4 top-4 select-none font-headline text-display-lg font-bold text-surface-container">
+                <div className="relative flex min-w-0 flex-col justify-between rounded-xl border border-surface-container-high bg-surface-container-lowest p-space-sm shadow-sm transition-shadow hover:shadow-md sm:p-space-lg">
+                  <div className="absolute right-3 top-3 select-none font-headline text-headline-md font-bold text-surface-container sm:right-4 sm:top-4 sm:text-display-lg">
                     03
                   </div>
                   <div>
@@ -230,8 +230,8 @@ export function PublicHomePage() {
                   </div>
                 </div>
 
-                <div className="relative flex flex-col justify-between rounded-xl border border-surface-container-high bg-surface-container-lowest p-space-lg shadow-sm transition-shadow hover:shadow-md">
-                  <div className="absolute right-4 top-4 select-none font-headline text-display-lg font-bold text-surface-container">
+                <div className="relative flex min-w-0 flex-col justify-between rounded-xl border border-surface-container-high bg-surface-container-lowest p-space-sm shadow-sm transition-shadow hover:shadow-md sm:p-space-lg">
+                  <div className="absolute right-3 top-3 select-none font-headline text-headline-md font-bold text-surface-container sm:right-4 sm:top-4 sm:text-display-lg">
                     04
                   </div>
                   <div>
@@ -261,8 +261,8 @@ export function PublicHomePage() {
               </div>
             </section>
 
-            <section className="border-t border-surface-container py-space-xl">
-              <div className="mb-space-xl max-w-3xl">
+            <section className="border-t border-surface-container py-space-lg md:py-space-xl">
+              <div className="mb-space-md max-w-3xl md:mb-space-xl">
                 <span className="text-label-md font-semibold uppercase tracking-wider text-primary">
                   Escalation Protocol
                 </span>
@@ -275,8 +275,8 @@ export function PublicHomePage() {
                 </p>
               </div>
 
-              <div className="relative grid grid-cols-1 gap-space-md md:grid-cols-4">
-                <div className="flex flex-col justify-between rounded-xl border border-surface-container-high bg-surface-container-lowest p-space-lg shadow-sm">
+              <div className="relative grid grid-cols-2 gap-space-sm sm:gap-space-md md:grid-cols-4">
+                <div className="flex min-w-0 flex-col justify-between rounded-xl border border-surface-container-high bg-surface-container-lowest p-space-sm shadow-sm sm:p-space-lg">
                   <div>
                     <div className="mb-space-sm inline-flex items-center gap-1.5 rounded bg-secondary-container px-2.5 py-1 text-label-sm font-bold text-on-secondary-container">
                       Level 1
@@ -296,7 +296,7 @@ export function PublicHomePage() {
                   </div>
                 </div>
 
-                <div className="flex flex-col justify-between rounded-xl border border-surface-container-high bg-surface-container-lowest p-space-lg shadow-sm">
+                <div className="flex min-w-0 flex-col justify-between rounded-xl border border-surface-container-high bg-surface-container-lowest p-space-sm shadow-sm sm:p-space-lg">
                   <div>
                     <div className="mb-space-sm inline-flex items-center gap-1.5 rounded bg-surface-container-high px-2.5 py-1 text-label-sm font-bold text-primary">
                       Level 2
@@ -316,7 +316,7 @@ export function PublicHomePage() {
                   </div>
                 </div>
 
-                <div className="flex flex-col justify-between rounded-xl border border-surface-container-high bg-surface-container-lowest p-space-lg shadow-sm">
+                <div className="flex min-w-0 flex-col justify-between rounded-xl border border-surface-container-high bg-surface-container-lowest p-space-sm shadow-sm sm:p-space-lg">
                   <div>
                     <div className="mb-space-sm inline-flex items-center gap-1.5 rounded bg-surface-container-high px-2.5 py-1 text-label-sm font-bold text-primary">
                       Level 3
@@ -336,7 +336,7 @@ export function PublicHomePage() {
                   </div>
                 </div>
 
-                <div className="flex flex-col justify-between rounded-xl border border-error/30 bg-error-light p-space-lg shadow-sm">
+                <div className="flex min-w-0 flex-col justify-between rounded-xl border border-error/30 bg-error-light p-space-sm shadow-sm sm:p-space-lg">
                   <div>
                     <div className="mb-space-sm inline-flex items-center gap-1.5 rounded bg-error px-2.5 py-1 text-label-sm font-bold text-on-error">
                       Final Marker
@@ -366,8 +366,8 @@ export function PublicHomePage() {
               </div>
             </section>
 
-            <section className="border-t border-surface-container py-space-xl">
-              <div className="mx-auto mb-space-xl max-w-2xl text-center">
+            <section className="border-t border-surface-container py-space-lg md:py-space-xl">
+              <div className="mx-auto mb-space-md max-w-2xl text-center md:mb-space-xl">
                 <span className="text-label-md font-semibold uppercase tracking-wider text-primary">
                   Stakeholder Portals
                 </span>
@@ -379,8 +379,8 @@ export function PublicHomePage() {
                 </p>
               </div>
 
-              <div className="grid grid-cols-1 gap-gutter md:grid-cols-3">
-                <div className="flex flex-col justify-between rounded-xl border border-surface-container-high bg-surface-container-lowest p-space-lg shadow-sm">
+              <div className="grid grid-cols-1 gap-space-sm sm:grid-cols-3 sm:gap-space-md lg:gap-gutter">
+                <div className="flex min-w-0 flex-col justify-between rounded-xl border border-surface-container-high bg-surface-container-lowest p-space-sm shadow-sm sm:p-space-lg">
                   <div>
                     <div className="mb-space-md flex h-12 w-12 items-center justify-center rounded-xl bg-surface-container text-primary">
                       <HardHat className="h-6 w-6" aria-hidden="true" />
@@ -420,7 +420,7 @@ export function PublicHomePage() {
                   </div>
                 </div>
 
-                <div className="flex flex-col justify-between rounded-xl border border-surface-container-high bg-surface-container-lowest p-space-lg shadow-sm">
+                <div className="flex min-w-0 flex-col justify-between rounded-xl border border-surface-container-high bg-surface-container-lowest p-space-sm shadow-sm sm:p-space-lg">
                   <div>
                     <div className="mb-space-md flex h-12 w-12 items-center justify-center rounded-xl bg-secondary-container text-on-secondary-container">
                       <UserCheck className="h-6 w-6" aria-hidden="true" />
@@ -462,7 +462,7 @@ export function PublicHomePage() {
                   </div>
                 </div>
 
-                <div className="flex flex-col justify-between rounded-xl border border-surface-container-high bg-surface-container-lowest p-space-lg shadow-sm">
+                <div className="flex min-w-0 flex-col justify-between rounded-xl border border-surface-container-high bg-surface-container-lowest p-space-sm shadow-sm sm:p-space-lg">
                   <div>
                     <div className="mb-space-md flex h-12 w-12 items-center justify-center rounded-xl bg-surface-container text-primary">
                       <ShieldCheck className="h-6 w-6" aria-hidden="true" />
@@ -506,7 +506,7 @@ export function PublicHomePage() {
               </div>
             </section>
 
-            <section className="mb-space-xl mt-space-lg flex flex-col items-center justify-between gap-space-lg rounded-2xl bg-primary p-space-xl text-on-primary shadow-md sm:flex-row">
+            <section className="mb-space-lg mt-space-md flex flex-col items-center justify-between gap-space-md rounded-2xl bg-primary p-space-md text-on-primary shadow-md sm:mb-space-xl sm:mt-space-lg sm:flex-row sm:gap-space-lg sm:p-space-xl">
               <div className="space-y-1 text-center sm:text-left">
                 <h2 className="font-headline text-headline-lg tracking-tight text-on-primary">
                   Ready to access the grievance register?

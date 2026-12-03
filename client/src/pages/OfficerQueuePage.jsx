@@ -192,7 +192,7 @@ export function OfficerQueuePage() {
             return (
               <article
                 key={g.id}
-                className="rounded-lg border border-line bg-sheet p-4 transition hover:border-primary/40"
+                className="rounded-lg border border-line bg-sheet p-3.5 transition hover:border-primary/40 sm:p-4"
               >
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                   <div className="min-w-0 flex-1 space-y-1.5">

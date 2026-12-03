@@ -20,21 +20,6 @@
     overflow-x: hidden;
   }
 
-  html.larger-text,
-  html.larger-text body {
-    font-size: 19px;
-  }
-
-  html.larger-text .text-body-md {
-    font-size: 19px;
-    line-height: 28px;
-  }
-
-  html.larger-text .text-body-sm {
-    font-size: 16px;
-    line-height: 24px;
-  }
-
   h1,
   h2,
   h3,

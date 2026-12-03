@@ -2,38 +2,12 @@ import { createContext, useCallback, useContext, useEffect, useState } from 'rea
 import { ApiError, apiFetch } from '../lib/api.js';
 
 const AuthContext = createContext(null);
-const LARGER_TEXT_KEY = 'gd_larger_text';
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [meta, setMeta] = useState(null);
   const [loading, setLoading] = useState(true);
   const [sessionExpired, setSessionExpired] = useState(false);
-  const [largerText, setLargerText] = useState(() => {
-    try {
-      return localStorage.getItem(LARGER_TEXT_KEY) === 'true';
-    } catch {
-      return false;
-    }
-  });
-
-  useEffect(() => {
-    const root = document.documentElement;
-    if (largerText) {
-      root.classList.add('larger-text');
-    } else {
-      root.classList.remove('larger-text');
-    }
-    try {
-      localStorage.setItem(LARGER_TEXT_KEY, String(largerText));
-    } catch {
-      // Ignore storage errors
-    }
-  }, [largerText]);
-
-  const toggleLargerText = useCallback(() => {
-    setLargerText((prev) => !prev);
-  }, []);
 
   const refreshAuth = useCallback(async () => {
     setLoading(true);
@@ -94,8 +68,6 @@ export function AuthProvider({ children }) {
         meta,
         loading,
         sessionExpired,
-        largerText,
-        toggleLargerText,
         refreshAuth,
         signIn,
         signOut,

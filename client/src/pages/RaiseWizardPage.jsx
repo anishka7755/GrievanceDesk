@@ -197,13 +197,13 @@ export function RaiseWizardPage() {
       <div className="mx-auto max-w-2xl">
         <Link
           to="/grievances"
-          className="inline-flex min-h-[44px] items-center gap-2 text-label-lg text-primary hover:underline"
+          className="inline-flex min-h-11 items-center gap-2 text-label-lg text-primary hover:underline"
         >
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
           Back to my grievances
         </Link>
 
-        <h1 className="mt-2 font-serif text-headline-lg text-ink">Raise a grievance</h1>
+        <h1 className="mt-2 font-headline text-headline-lg text-ink">Raise a grievance</h1>
 
         <ol className="mt-4 grid grid-cols-3 gap-2" aria-label="Wizard steps">
           {[
@@ -253,7 +253,7 @@ export function RaiseWizardPage() {
                   id="wiz-package"
                   value={packageId}
                   onChange={(e) => setPackageId(e.target.value)}
-                  className="mt-1.5 min-h-[44px] w-full rounded-md border border-outline-variant bg-surface-container-lowest px-3 py-2 text-body-md text-ink focus:border-primary focus:outline-none"
+                  className="mt-1.5 min-h-11 w-full rounded-md border border-outline-variant bg-surface-container-lowest px-3 py-2 text-body-md text-ink focus:border-primary focus:outline-none"
                 >
                   <option value="">Select a package…</option>
                   {packages.map((p) => (
@@ -275,7 +275,7 @@ export function RaiseWizardPage() {
                         type="button"
                         onClick={() => setCategory(cat)}
                         aria-pressed={active}
-                        className={`flex min-h-[44px] items-center justify-between rounded-md border px-3.5 py-2.5 text-left text-body-md capitalize transition ${
+                        className={`flex min-h-11 items-center justify-between rounded-md border px-3.5 py-2.5 text-left text-body-md capitalize transition ${
                           active
                             ? 'border-primary bg-primary-light font-semibold text-primary'
                             : 'border-line bg-surface-container-low text-ink hover:bg-surface-container'
@@ -293,7 +293,7 @@ export function RaiseWizardPage() {
                 <button
                   type="button"
                   onClick={goToStep2}
-                  className="inline-flex min-h-[44px] items-center gap-2 rounded-md bg-primary px-5 py-2.5 text-label-lg text-on-primary transition hover:bg-primary-container"
+                  className="inline-flex min-h-11 items-center gap-2 rounded-md bg-primary px-5 py-2.5 text-label-lg text-on-primary transition hover:bg-primary-container"
                 >
                   <span>Continue</span>
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -315,7 +315,7 @@ export function RaiseWizardPage() {
                   value={subject}
                   onChange={(e) => setSubject(e.target.value)}
                   placeholder="Short summary of the issue"
-                  className="mt-1.5 min-h-[44px] w-full rounded-md border border-outline-variant bg-surface-container-lowest px-3 py-2 text-body-md text-ink focus:border-primary focus:outline-none"
+                  className="mt-1.5 min-h-11 w-full rounded-md border border-outline-variant bg-surface-container-lowest px-3 py-2 text-body-md text-ink focus:border-primary focus:outline-none"
                 />
               </div>
 
@@ -347,7 +347,7 @@ export function RaiseWizardPage() {
                   multiple
                   accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png"
                   onChange={handleFileAdd}
-                  className="mt-2 block w-full text-body-sm text-ink file:mr-3 file:min-h-[44px] file:rounded-md file:border file:border-line file:bg-surface-container-low file:px-4 file:py-2 file:text-label-md file:text-ink"
+                  className="mt-2 block w-full text-body-sm text-ink file:mr-3 file:min-h-11 file:rounded-md file:border file:border-line file:bg-surface-container-low file:px-4 file:py-2 file:text-label-md file:text-ink"
                 />
                 {files.length > 0 && (
                   <ul className="mt-3 space-y-2">
@@ -364,7 +364,7 @@ export function RaiseWizardPage() {
                           type="button"
                           onClick={() => removeFile(idx)}
                           aria-label={`Remove ${f.name}`}
-                          className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center text-error"
+                          className="inline-flex min-h-11 min-w-11 items-center justify-center text-error"
                         >
                           <Trash2 className="h-4 w-4" aria-hidden="true" />
                         </button>
@@ -381,7 +381,7 @@ export function RaiseWizardPage() {
                     setError('');
                     setStep(1);
                   }}
-                  className="inline-flex min-h-[44px] items-center gap-2 rounded-md border border-line bg-surface-container-low px-4 py-2 text-label-lg text-ink"
+                  className="inline-flex min-h-11 items-center gap-2 rounded-md border border-line bg-surface-container-low px-4 py-2 text-label-lg text-ink"
                 >
                   <ArrowLeft className="h-4 w-4" aria-hidden="true" />
                   Back
@@ -389,7 +389,7 @@ export function RaiseWizardPage() {
                 <button
                   type="button"
                   onClick={goToStep3}
-                  className="inline-flex min-h-[44px] items-center gap-2 rounded-md bg-primary px-5 py-2.5 text-label-lg text-on-primary transition hover:bg-primary-container"
+                  className="inline-flex min-h-11 items-center gap-2 rounded-md bg-primary px-5 py-2.5 text-label-lg text-on-primary transition hover:bg-primary-container"
                 >
                   <span>Continue</span>
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -412,7 +412,7 @@ export function RaiseWizardPage() {
                     value={reference}
                     onChange={(e) => setReference(e.target.value)}
                     placeholder="e.g. IPC-14 or RFI-209"
-                    className="mt-1.5 min-h-[44px] w-full rounded-md border border-outline-variant bg-surface-container-lowest px-3 py-2 text-body-md text-ink focus:border-primary focus:outline-none"
+                    className="mt-1.5 min-h-11 w-full rounded-md border border-outline-variant bg-surface-container-lowest px-3 py-2 text-body-md text-ink focus:border-primary focus:outline-none"
                   />
                 </div>
 
@@ -428,7 +428,7 @@ export function RaiseWizardPage() {
                     value={amount}
                     onChange={(e) => setAmount(e.target.value)}
                     placeholder="e.g. 480000"
-                    className="mt-1.5 min-h-[44px] w-full rounded-md border border-outline-variant bg-surface-container-lowest px-3 py-2 text-body-md text-ink focus:border-primary focus:outline-none"
+                    className="mt-1.5 min-h-11 w-full rounded-md border border-outline-variant bg-surface-container-lowest px-3 py-2 text-body-md text-ink focus:border-primary focus:outline-none"
                   />
                 </div>
               </div>
@@ -442,7 +442,7 @@ export function RaiseWizardPage() {
                   <div className="flex items-start gap-2.5">
                     <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-tertiary" aria-hidden="true" />
                     <div className="flex-1">
-                      <h2 className="font-serif text-headline-sm text-ink">
+                      <h2 className="font-headline text-headline-sm text-ink">
                         Similar grievances found in the last 30 days
                       </h2>
                       <p className="mt-1 text-body-sm text-ink-muted">
@@ -471,7 +471,7 @@ export function RaiseWizardPage() {
                               type="button"
                               disabled={linkingId === d.id}
                               onClick={() => handleLinkToExisting(d.id)}
-                              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-md border border-primary bg-primary-light px-3 py-2 text-label-md text-primary transition hover:bg-primary hover:text-on-primary"
+                              className="inline-flex min-h-11 items-center gap-1.5 rounded-md border border-primary bg-primary-light px-3 py-2 text-label-md text-primary transition hover:bg-primary hover:text-on-primary"
                             >
                               <Link2 className="h-4 w-4" aria-hidden="true" />
                               <span>
@@ -483,7 +483,7 @@ export function RaiseWizardPage() {
                       </ul>
 
                       <div className="mt-4 space-y-2 border-t border-tertiary/30 pt-3">
-                        <label className="flex min-h-[44px] cursor-pointer items-center gap-2 text-body-sm font-semibold text-ink">
+                        <label className="flex min-h-11 cursor-pointer items-center gap-2 text-body-sm font-semibold text-ink">
                           <input
                             type="checkbox"
                             checked={confirmDuplicates}
@@ -514,7 +514,7 @@ export function RaiseWizardPage() {
                     setError('');
                     setStep(2);
                   }}
-                  className="inline-flex min-h-[44px] items-center gap-2 rounded-md border border-line bg-surface-container-low px-4 py-2 text-label-lg text-ink"
+                  className="inline-flex min-h-11 items-center gap-2 rounded-md border border-line bg-surface-container-low px-4 py-2 text-label-lg text-ink"
                 >
                   <ArrowLeft className="h-4 w-4" aria-hidden="true" />
                   Back
@@ -522,7 +522,7 @@ export function RaiseWizardPage() {
                 <button
                   type="submit"
                   disabled={submitting || checkingDupes}
-                  className="inline-flex min-h-[44px] items-center gap-2 rounded-md bg-primary px-6 py-2.5 text-label-lg text-on-primary transition hover:bg-primary-container disabled:opacity-50"
+                  className="inline-flex min-h-11 items-center gap-2 rounded-md bg-primary px-6 py-2.5 text-label-lg text-on-primary transition hover:bg-primary-container disabled:opacity-50"
                 >
                   <span>{submitting ? 'Submitting…' : 'Submit grievance'}</span>
                   <Check className="h-4 w-4" aria-hidden="true" />

@@ -39,7 +39,7 @@ export function DeadlineCard({ grievance, clockNowIso }) {
       className="rounded-lg border border-line bg-sheet p-5"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="flex items-center gap-2 font-serif text-headline-sm text-ink">
+        <h2 className="flex items-center gap-2 font-headline text-headline-sm text-ink">
           <Clock className="h-4 w-4 text-primary" aria-hidden="true" />
           Deadline clock
         </h2>
@@ -58,7 +58,7 @@ export function DeadlineCard({ grievance, clockNowIso }) {
 
       <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-surface-container-high">
         <div
-          className={`h-full rounded-full transition-all duration-300 ${barColor}`}
+          className={`h-full rounded-full transition-all duration-500 ${barColor}`}
           style={{ width: barWidth }}
         />
       </div>

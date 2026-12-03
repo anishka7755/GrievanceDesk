@@ -59,13 +59,13 @@ export function SignInPage() {
   };
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-paper px-4 py-10">
+    <div className="flex min-h-screen flex-col items-center justify-center bg-paper font-body px-4 py-10">
       <div className="w-full max-w-md rounded-lg border border-line bg-sheet p-6 shadow-sm sm:p-8">
         <div className="border-b border-line pb-4">
           <p className="text-label-md uppercase tracking-wider text-primary">
             {info.projectName}
           </p>
-          <h1 className="mt-1 font-serif text-headline-lg text-ink">Sign in</h1>
+          <h1 className="mt-1 font-headline text-headline-lg text-ink">Sign in</h1>
           <p className="mt-1 text-body-md text-ink-muted">
             Enter your email and password to open your desk.
           </p>
@@ -102,7 +102,7 @@ export function SignInPage() {
               autoComplete="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="mt-1.5 min-h-[44px] w-full rounded-md border border-outline-variant bg-surface-container-lowest px-3 py-2 text-body-md text-ink focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+              className="mt-1.5 min-h-11 w-full rounded-md border border-outline-variant bg-surface-container-lowest px-3 py-2 text-body-md text-ink focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
             />
           </div>
 
@@ -117,14 +117,14 @@ export function SignInPage() {
               autoComplete="current-password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="mt-1.5 min-h-[44px] w-full rounded-md border border-outline-variant bg-surface-container-lowest px-3 py-2 text-body-md text-ink focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+              className="mt-1.5 min-h-11 w-full rounded-md border border-outline-variant bg-surface-container-lowest px-3 py-2 text-body-md text-ink focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
             />
           </div>
 
           <button
             type="submit"
             disabled={submitting}
-            className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-md bg-primary px-5 py-2.5 text-label-lg text-on-primary transition hover:bg-primary-container disabled:opacity-60"
+            className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-md bg-primary px-5 py-2.5 text-label-lg text-on-primary transition hover:bg-primary-container disabled:opacity-60"
           >
             <span>{submitting ? 'Signing in…' : 'Sign in'}</span>
             <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -143,7 +143,7 @@ export function SignInPage() {
                   key={acct.id}
                   type="button"
                   onClick={() => fillAccount(acct.email)}
-                  className="flex min-h-[44px] items-center justify-between rounded-md border border-line bg-surface-container-low px-3 py-2 text-left text-body-sm transition hover:bg-surface-container"
+                  className="flex min-h-11 items-center justify-between rounded-md border border-line bg-surface-container-low px-3 py-2 text-left text-body-sm transition hover:bg-surface-container"
                 >
                   <span className="font-semibold text-ink">{acct.name}</span>
                   <span className="text-ink-muted capitalize">

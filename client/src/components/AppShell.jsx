@@ -56,7 +56,7 @@ export function AppShell({ children, stickyBottomBar = null }) {
   };
 
   return (
-    <div className="min-h-screen bg-paper text-ink">
+    <div className="min-h-screen bg-paper font-body text-ink">
       {meta?.devMode && meta?.clockBannerText && (
         <div
           className="border-b border-tertiary/40 bg-tertiary-fixed/70 px-4 py-2 text-center text-body-sm font-semibold text-on-tertiary-fixed"
@@ -76,13 +76,13 @@ export function AppShell({ children, stickyBottomBar = null }) {
               type="button"
               onClick={() => setDrawerOpen(true)}
               aria-label="Open menu"
-              className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-md border border-line bg-surface-container-low text-ink md:hidden"
+              className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-md border border-line bg-surface-container-low text-ink md:hidden"
             >
               <Menu className="h-5 w-5" aria-hidden="true" />
             </button>
             <Link
               to={user?.role === 'contractor' ? '/grievances' : '/queue'}
-              className="truncate font-serif text-headline-sm font-semibold text-primary"
+              className="truncate font-headline text-headline-sm font-semibold text-primary"
             >
               {meta?.projectName || 'Grievance Desk'}
             </Link>
@@ -96,7 +96,7 @@ export function AppShell({ children, stickyBottomBar = null }) {
                   key={item.to}
                   to={item.to}
                   className={({ isActive }) =>
-                    `inline-flex min-h-[44px] items-center gap-2 rounded-md px-3 py-2 text-label-lg transition ${
+                    `inline-flex min-h-11 items-center gap-2 rounded-md px-3 py-2 text-label-lg transition ${
                       isActive
                         ? 'bg-primary-light text-primary'
                         : 'text-ink-muted hover:bg-surface-container hover:text-ink'
@@ -115,7 +115,7 @@ export function AppShell({ children, stickyBottomBar = null }) {
               type="button"
               onClick={toggleLargerText}
               aria-pressed={largerText}
-              className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-md border px-3 py-2 text-label-md transition ${
+              className={`inline-flex min-h-11 items-center gap-1.5 rounded-md border px-3 py-2 text-label-md transition ${
                 largerText
                   ? 'border-primary bg-primary-light text-primary'
                   : 'border-line bg-surface-container-low text-ink-muted hover:text-ink'
@@ -127,13 +127,13 @@ export function AppShell({ children, stickyBottomBar = null }) {
 
             {user && (
               <div className="flex items-center gap-2 pl-2">
-                <span className="max-w-[160px] truncate text-body-sm text-ink-muted">
+                <span className="max-w-40 truncate text-body-sm text-ink-muted">
                   {user.name}
                 </span>
                 <button
                   type="button"
                   onClick={handleSignOut}
-                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-md border border-line bg-surface-container-low px-3 py-2 text-label-md text-ink transition hover:bg-surface-container"
+                  className="inline-flex min-h-11 items-center gap-1.5 rounded-md border border-line bg-surface-container-low px-3 py-2 text-label-md text-ink transition hover:bg-surface-container"
                 >
                   <LogOut className="h-4 w-4" aria-hidden="true" />
                   <span>Sign out</span>
@@ -144,88 +144,100 @@ export function AppShell({ children, stickyBottomBar = null }) {
         </div>
       </header>
 
-      {drawerOpen && (
-        <div className="fixed inset-0 z-50 flex md:hidden" role="dialog" aria-modal="true" aria-label="Navigation menu">
-          <div
-            className="fixed inset-0 bg-ink/40"
-            onClick={() => setDrawerOpen(false)}
-          />
-          <aside className="relative z-10 flex h-full w-72 max-w-[85vw] flex-col border-r border-line bg-sheet p-4 shadow-xl">
-            <div className="flex items-center justify-between border-b border-line pb-3">
-              <span className="font-serif text-headline-sm text-primary">
-                {meta?.projectName || 'Grievance Desk'}
-              </span>
-              <button
-                type="button"
-                onClick={() => setDrawerOpen(false)}
-                aria-label="Close menu"
-                className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-md text-ink-muted hover:bg-surface-container"
-              >
-                <X className="h-5 w-5" aria-hidden="true" />
-              </button>
+      <div
+        className={`fixed inset-0 z-50 flex md:hidden ${
+          drawerOpen ? 'pointer-events-auto' : 'pointer-events-none'
+        }`}
+        role="dialog"
+        aria-modal="true"
+        aria-label="Navigation menu"
+        aria-hidden={!drawerOpen}
+      >
+        <div
+          className={`fixed inset-0 bg-ink/40 transition-opacity duration-200 ${
+            drawerOpen ? 'opacity-100' : 'opacity-0'
+          }`}
+          onClick={() => setDrawerOpen(false)}
+        />
+        <aside
+          className={`relative z-10 flex h-full w-72 max-w-[85vw] flex-col border-r border-line bg-sheet p-4 shadow-md transition-transform duration-200 ${
+            drawerOpen ? 'translate-x-0' : '-translate-x-full'
+          }`}
+        >
+          <div className="flex items-center justify-between border-b border-line pb-3">
+            <span className="font-headline text-headline-sm text-primary">
+              {meta?.projectName || 'Grievance Desk'}
+            </span>
+            <button
+              type="button"
+              onClick={() => setDrawerOpen(false)}
+              aria-label="Close menu"
+              className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-md text-ink-muted hover:bg-surface-container"
+            >
+              <X className="h-5 w-5" aria-hidden="true" />
+            </button>
+          </div>
+
+          {user && (
+            <div className="border-b border-line py-3 text-body-sm">
+              <p className="font-semibold text-ink">{user.name}</p>
+              <p className="text-ink-muted capitalize">
+                {user.companyName || user.role}
+              </p>
             </div>
+          )}
+
+          <nav className="mt-3 flex flex-1 flex-col gap-1" aria-label="Mobile navigation">
+            {navItems.map((item) => {
+              const Icon = item.icon;
+              return (
+                <NavLink
+                  key={item.to}
+                  to={item.to}
+                  onClick={() => setDrawerOpen(false)}
+                  className={({ isActive }) =>
+                    `inline-flex min-h-11 items-center gap-3 rounded-md px-3 py-2 text-label-lg ${
+                      isActive
+                        ? 'bg-primary-light text-primary'
+                        : 'text-ink-muted hover:bg-surface-container hover:text-ink'
+                    }`
+                  }
+                >
+                  <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  <span>{item.label}</span>
+                </NavLink>
+              );
+            })}
+          </nav>
+
+          <div className="space-y-2 border-t border-line pt-3">
+            <button
+              type="button"
+              onClick={toggleLargerText}
+              aria-pressed={largerText}
+              className={`flex min-h-11 w-full items-center gap-2 rounded-md border px-3 py-2 text-label-lg ${
+                largerText
+                  ? 'border-primary bg-primary-light text-primary'
+                  : 'border-line bg-surface-container-low text-ink'
+              }`}
+            >
+              <Type className="h-4 w-4" aria-hidden="true" />
+              <span>Larger text</span>
+            </button>
 
             {user && (
-              <div className="border-b border-line py-3 text-body-sm">
-                <p className="font-semibold text-ink">{user.name}</p>
-                <p className="text-ink-muted capitalize">
-                  {user.companyName || user.role}
-                </p>
-              </div>
-            )}
-
-            <nav className="mt-3 flex flex-1 flex-col gap-1" aria-label="Mobile navigation">
-              {navItems.map((item) => {
-                const Icon = item.icon;
-                return (
-                  <NavLink
-                    key={item.to}
-                    to={item.to}
-                    onClick={() => setDrawerOpen(false)}
-                    className={({ isActive }) =>
-                      `inline-flex min-h-[44px] items-center gap-3 rounded-md px-3 py-2 text-label-lg ${
-                        isActive
-                          ? 'bg-primary-light text-primary'
-                          : 'text-ink-muted hover:bg-surface-container hover:text-ink'
-                      }`
-                    }
-                  >
-                    <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
-                    <span>{item.label}</span>
-                  </NavLink>
-                );
-              })}
-            </nav>
-
-            <div className="space-y-2 border-t border-line pt-3">
               <button
                 type="button"
-                onClick={toggleLargerText}
-                aria-pressed={largerText}
-                className={`flex min-h-[44px] w-full items-center gap-2 rounded-md border px-3 py-2 text-label-lg ${
-                  largerText
-                    ? 'border-primary bg-primary-light text-primary'
-                    : 'border-line bg-surface-container-low text-ink'
-                }`}
+                onClick={handleSignOut}
+                className="flex min-h-11 w-full items-center gap-2 rounded-md border border-line bg-surface-container-low px-3 py-2 text-label-lg text-ink hover:bg-surface-container"
               >
-                <Type className="h-4 w-4" aria-hidden="true" />
-                <span>Larger text</span>
+                <LogOut className="h-4 w-4" aria-hidden="true" />
+                <span>Sign out</span>
               </button>
-
-              {user && (
-                <button
-                  type="button"
-                  onClick={handleSignOut}
-                  className="flex min-h-[44px] w-full items-center gap-2 rounded-md border border-line bg-surface-container-low px-3 py-2 text-label-lg text-ink hover:bg-surface-container"
-                >
-                  <LogOut className="h-4 w-4" aria-hidden="true" />
-                  <span>Sign out</span>
-                </button>
-              )}
-            </div>
-          </aside>
-        </div>
-      )}
+            )}
+          </div>
+        </aside>
+      </div>
 
       <main className={`mx-auto max-w-6xl px-4 py-6 ${stickyBottomBar ? 'pb-24 md:pb-8' : ''}`}>
         {children}

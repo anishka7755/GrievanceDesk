@@ -7,6 +7,7 @@ import { ContractorListPage } from './pages/ContractorListPage.jsx';
 import { NotificationsPage } from './pages/NotificationsPage.jsx';
 import { OfficerDetailPage } from './pages/OfficerDetailPage.jsx';
 import { OfficerQueuePage } from './pages/OfficerQueuePage.jsx';
+import { PublicHomePage } from './pages/PublicHomePage.jsx';
 import { RaiseWizardPage } from './pages/RaiseWizardPage.jsx';
 import { SignInPage } from './pages/SignInPage.jsx';
 
@@ -49,26 +50,11 @@ function ProtectedRoute({ roles, children }) {
   return children;
 }
 
-function HomeRedirect() {
-  const { user, loading } = useAuth();
-  if (loading) {
-    return (
-      <div className="min-h-screen bg-paper px-4 py-12">
-        <div className="mx-auto max-w-2xl">
-          <LoadingState />
-        </div>
-      </div>
-    );
-  }
-  if (!user) return <Navigate to="/sign-in" replace />;
-  return <Navigate to={user.role === 'contractor' ? '/grievances' : '/queue'} replace />;
-}
-
 function ComingInNextChunk({ title }) {
   return (
     <AppShell>
       <div className="rounded-lg border border-line bg-sheet p-6">
-        <h1 className="font-serif text-headline-md text-ink">{title}</h1>
+        <h1 className="font-headline text-headline-md text-ink">{title}</h1>
         <p className="mt-2 text-body-md text-ink-muted">
           This screen is scheduled for the next UI chunk.
         </p>
@@ -82,7 +68,7 @@ export function App() {
     <AuthProvider>
       <BrowserRouter>
         <Routes>
-          <Route path="/" element={<HomeRedirect />} />
+          <Route path="/" element={<PublicHomePage />} />
           <Route path="/sign-in" element={<SignInPage />} />
 
           <Route
@@ -159,7 +145,7 @@ export function App() {
             }
           />
 
-          <Route path="*" element={<HomeRedirect />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </BrowserRouter>
     </AuthProvider>

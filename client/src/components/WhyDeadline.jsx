@@ -14,7 +14,7 @@ export function WhyDeadline({ deadlineExplain, clockNowIso }) {
         type="button"
         onClick={() => setOpen((prev) => !prev)}
         aria-expanded={open}
-        className="flex min-h-[44px] w-full items-center justify-between px-5 py-3 text-left text-label-lg text-ink transition hover:bg-surface-container-low"
+        className="flex min-h-11 w-full items-center justify-between px-5 py-3 text-left text-label-lg text-ink transition hover:bg-surface-container-low"
       >
         <span className="flex items-center gap-2">
           <Info className="h-4 w-4 text-primary" aria-hidden="true" />

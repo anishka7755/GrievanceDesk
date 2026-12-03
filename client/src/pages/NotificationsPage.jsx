@@ -64,7 +64,7 @@ export function NotificationsPage() {
     <AppShell>
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="font-serif text-headline-lg text-ink">Notifications</h1>
+          <h1 className="font-headline text-headline-lg text-ink">Notifications</h1>
           <p className="mt-1 text-body-md text-ink-muted">
             {notifications.length} recorded · {unreadCount} unread
           </p>
@@ -76,7 +76,7 @@ export function NotificationsPage() {
               type="button"
               onClick={() => setUnreadOnly(false)}
               aria-pressed={!unreadOnly}
-              className={`min-h-[44px] rounded px-3 py-1.5 text-label-md transition ${
+              className={`min-h-11 rounded px-3 py-1.5 text-label-md transition ${
                 !unreadOnly ? 'bg-primary-light text-primary' : 'text-ink-muted hover:text-ink'
               }`}
             >
@@ -86,7 +86,7 @@ export function NotificationsPage() {
               type="button"
               onClick={() => setUnreadOnly(true)}
               aria-pressed={unreadOnly}
-              className={`min-h-[44px] rounded px-3 py-1.5 text-label-md transition ${
+              className={`min-h-11 rounded px-3 py-1.5 text-label-md transition ${
                 unreadOnly ? 'bg-primary-light text-primary' : 'text-ink-muted hover:text-ink'
               }`}
             >
@@ -98,7 +98,7 @@ export function NotificationsPage() {
             type="button"
             onClick={() => markRead(null)}
             disabled={busy || unreadCount === 0}
-            className="inline-flex min-h-[44px] items-center gap-2 rounded-md border border-line bg-sheet px-4 py-2 text-label-lg text-ink transition hover:bg-surface-container disabled:opacity-40"
+            className="inline-flex min-h-11 items-center gap-2 rounded-md border border-line bg-sheet px-4 py-2 text-label-lg text-ink transition hover:bg-surface-container disabled:opacity-40"
           >
             <CheckCheck className="h-4 w-4" aria-hidden="true" />
             <span>Mark all read</span>
@@ -108,11 +108,11 @@ export function NotificationsPage() {
 
       <div className="mt-5 space-y-3">
         {loading && <LoadingState message="Loading notifications…" />}
-        {!loading && error && <ErrorState message={error} onRetry={loadNotifications} />}
+        {!loading && error && <ErrorState reason={error} onRetry={loadNotifications} />}
         {!loading && !error && notifications.length === 0 && (
           <EmptyState
             title={unreadOnly ? 'No unread notifications' : 'No notifications yet'}
-            body={
+            description={
               unreadOnly
                 ? 'Switch to All to review earlier notifications.'
                 : 'Status updates and deadline notices for your account appear here.'
@@ -162,7 +162,7 @@ export function NotificationsPage() {
                       </span>
                     </div>
 
-                    <h2 className="font-serif text-headline-sm text-ink">{n.title}</h2>
+                    <h2 className="font-headline text-headline-sm text-ink">{n.title}</h2>
                     <p className="text-body-md text-ink-muted">{n.body}</p>
                   </div>
 
@@ -171,7 +171,7 @@ export function NotificationsPage() {
                       type="button"
                       onClick={() => togglePreview(n.id)}
                       aria-expanded={previewOpen}
-                      className="inline-flex min-h-[44px] items-center gap-1.5 rounded-md border border-line bg-sheet px-3 py-2 text-label-md text-ink transition hover:bg-surface-container"
+                      className="inline-flex min-h-11 items-center gap-1.5 rounded-md border border-line bg-sheet px-3 py-2 text-label-md text-ink transition hover:bg-surface-container"
                     >
                       <Mail className="h-4 w-4" aria-hidden="true" />
                       <span>Email preview (not sent)</span>
@@ -187,7 +187,7 @@ export function NotificationsPage() {
                         type="button"
                         onClick={() => markRead([n.id])}
                         disabled={busy}
-                        className="inline-flex min-h-[44px] items-center gap-1.5 rounded-md bg-primary px-3 py-2 text-label-md text-on-primary transition hover:bg-primary-container disabled:opacity-50"
+                        className="inline-flex min-h-11 items-center gap-1.5 rounded-md bg-primary px-3 py-2 text-label-md text-on-primary transition hover:bg-primary-container disabled:opacity-50"
                       >
                         <Check className="h-4 w-4" aria-hidden="true" />
                         <span>Mark read</span>

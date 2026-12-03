@@ -62,7 +62,7 @@ export function Timeline({ messages = [], attachments = [], clockNowIso }) {
             <div className="mt-2">
               <a
                 href={`/attachments/${item.rawId}`}
-                className="inline-flex min-h-[44px] items-center gap-2 rounded-md border border-line bg-surface-container-low px-3 py-2 text-label-lg text-primary underline-offset-2 hover:bg-surface-container hover:underline"
+                className="inline-flex min-h-11 items-center gap-2 rounded-md border border-line bg-surface-container-low px-3 py-2 text-label-lg text-primary underline-offset-2 hover:bg-surface-container hover:underline"
               >
                 <Paperclip className="h-4 w-4" aria-hidden="true" />
                 <span>{item.filename}</span>

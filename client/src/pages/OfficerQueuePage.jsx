@@ -85,7 +85,7 @@ export function OfficerQueuePage() {
     <AppShell>
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="font-serif text-headline-lg text-ink">
+          <h1 className="font-headline text-headline-lg text-ink">
             {user?.role === 'admin' ? 'All grievances' : 'Officer queue'}
           </h1>
           <p className="mt-1 text-body-md text-ink-muted">
@@ -108,7 +108,7 @@ export function OfficerQueuePage() {
                 setPage(1);
               }}
               aria-pressed={active}
-              className={`flex min-h-[44px] items-center justify-between gap-2 rounded-lg border px-3.5 py-2.5 text-left transition ${
+              className={`flex min-h-11 items-center justify-between gap-2 rounded-lg border px-3.5 py-2.5 text-left transition ${
                 active
                   ? 'border-primary bg-primary-light text-primary ring-1 ring-primary'
                   : 'border-line bg-sheet text-ink hover:bg-surface-container-low'
@@ -118,7 +118,7 @@ export function OfficerQueuePage() {
                 <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
                 <span className="truncate">{t.label}</span>
               </span>
-              <span className="font-serif text-headline-sm font-semibold">{count}</span>
+              <span className="font-headline text-headline-sm font-semibold">{count}</span>
             </button>
           );
         })}
@@ -126,62 +126,35 @@ export function OfficerQueuePage() {
 
       <div className="mt-5">
         <SearchBox
-          value={q}
-          onChange={(val) => {
+          q={q}
+          onQChange={(val) => {
             setQ(val);
             setPage(1);
           }}
+          status={status}
+          onStatusChange={(val) => {
+            setStatus(val);
+            setPage(1);
+          }}
+          level={level}
+          onLevelChange={(val) => {
+            setLevel(val);
+            setPage(1);
+          }}
+          category={category}
+          onCategoryChange={(val) => {
+            setCategory(val);
+            setPage(1);
+          }}
+          packageId={packageId}
+          onPackageIdChange={(val) => {
+            setPackageId(val);
+            setPage(1);
+          }}
+          categories={meta?.categories || []}
+          packages={meta?.packages || []}
           placeholder="Search by number, subject, company, or package…"
           onClear={hasFilters ? clearFilters : undefined}
-          filters={[
-            {
-              id: 'queue-status',
-              label: 'Status',
-              value: status,
-              onChange: (val) => {
-                setStatus(val);
-                setPage(1);
-              },
-              options: (meta?.statuses || []).map((s) => ({ value: s, label: s }))
-            },
-            {
-              id: 'queue-level',
-              label: 'Level',
-              value: level,
-              onChange: (val) => {
-                setLevel(val);
-                setPage(1);
-              },
-              options: [
-                { value: '1', label: 'Level 1' },
-                { value: '2', label: 'Level 2' },
-                { value: '3', label: 'Level 3' }
-              ]
-            },
-            {
-              id: 'queue-category',
-              label: 'Category',
-              value: category,
-              onChange: (val) => {
-                setCategory(val);
-                setPage(1);
-              },
-              options: (meta?.categories || []).map((c) => ({ value: c, label: c }))
-            },
-            {
-              id: 'queue-package',
-              label: 'Package',
-              value: packageId,
-              onChange: (val) => {
-                setPackageId(val);
-                setPage(1);
-              },
-              options: (meta?.packages || []).map((p) => ({
-                value: String(p.id),
-                label: `${p.code} — ${p.name}`
-              }))
-            }
-          ]}
         />
       </div>
 
@@ -198,11 +171,11 @@ export function OfficerQueuePage() {
 
       <div className="mt-3 space-y-3">
         {loading && <LoadingState message="Loading queue…" />}
-        {!loading && error && <ErrorState message={error} onRetry={loadQueue} />}
+        {!loading && error && <ErrorState reason={error} onRetry={loadQueue} />}
         {!loading && !error && grievances.length === 0 && (
           <EmptyState
             title="No grievances in this view"
-            body={
+            description={
               hasFilters
                 ? 'Try clearing or adjusting your search and filters.'
                 : 'No grievances are assigned to you right now.'
@@ -230,7 +203,7 @@ export function OfficerQueuePage() {
                       <BreachedMarker breachedAt={g.breachedAt} />
                     </div>
 
-                    <h2 className="font-serif text-headline-sm text-ink">
+                    <h2 className="font-headline text-headline-sm text-ink">
                       <Link to={`/queue/${g.id}`} className="hover:text-primary hover:underline">
                         {g.subject}
                       </Link>
@@ -262,14 +235,14 @@ export function OfficerQueuePage() {
                     {g.canAct ? (
                       <Link
                         to={`/queue/${g.id}`}
-                        className="inline-flex min-h-[44px] w-full items-center justify-center rounded-md bg-primary px-4 py-2 text-label-lg text-on-primary transition hover:bg-primary-container sm:w-auto"
+                        className="inline-flex min-h-11 w-full items-center justify-center rounded-md bg-primary px-4 py-2 text-label-lg text-on-primary transition hover:bg-primary-container sm:w-auto"
                       >
                         Open
                       </Link>
                     ) : (
                       <Link
                         to={`/queue/${g.id}`}
-                        className="inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-md border border-line bg-surface-container-low px-4 py-2 text-label-lg text-ink transition hover:bg-surface-container sm:w-auto"
+                        className="inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-md border border-line bg-surface-container-low px-4 py-2 text-label-lg text-ink transition hover:bg-surface-container sm:w-auto"
                       >
                         <Eye className="h-4 w-4" aria-hidden="true" />
                         <span>View</span>
@@ -288,7 +261,7 @@ export function OfficerQueuePage() {
             type="button"
             disabled={page <= 1}
             onClick={() => setPage((p) => Math.max(1, p - 1))}
-            className="min-h-[44px] rounded-md border border-line bg-sheet px-4 py-2 text-label-lg text-ink disabled:opacity-40"
+            className="min-h-11 rounded-md border border-line bg-sheet px-4 py-2 text-label-lg text-ink disabled:opacity-40"
           >
             Previous
           </button>
@@ -299,7 +272,7 @@ export function OfficerQueuePage() {
             type="button"
             disabled={page >= totalPages}
             onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-            className="min-h-[44px] rounded-md border border-line bg-sheet px-4 py-2 text-label-lg text-ink disabled:opacity-40"
+            className="min-h-11 rounded-md border border-line bg-sheet px-4 py-2 text-label-lg text-ink disabled:opacity-40"
           >
             Next
           </button>

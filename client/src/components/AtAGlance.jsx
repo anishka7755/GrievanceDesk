@@ -22,14 +22,14 @@ export function AtAGlance({ grievance, clockNowIso, primaryAction }) {
             onClick={primaryAction.onClick}
             disabled={primaryAction.disabled}
             title={primaryAction.reason || undefined}
-            className="hidden min-h-[44px] items-center rounded-md bg-primary px-5 py-2 text-label-lg text-on-primary transition hover:bg-primary-container disabled:cursor-not-allowed disabled:opacity-50 md:inline-flex"
+            className="hidden min-h-12 items-center rounded-md bg-primary px-5 py-2 text-label-lg text-on-primary transition hover:bg-primary-container disabled:cursor-not-allowed disabled:opacity-50 md:inline-flex"
           >
             {primaryAction.label}
           </button>
         )}
       </div>
 
-      <h1 className="mt-3 font-serif text-headline-md text-ink">{grievance.subject}</h1>
+      <h1 className="mt-3 font-headline text-headline-md text-ink">{grievance.subject}</h1>
 
       <dl className="mt-4 grid grid-cols-1 gap-3 border-t border-line pt-4 text-body-sm sm:grid-cols-2 lg:grid-cols-4">
         <div>

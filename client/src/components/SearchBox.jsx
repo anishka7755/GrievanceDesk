@@ -15,15 +15,18 @@ export function SearchBox({
   onQChange,
   status,
   onStatusChange,
+  level,
+  onLevelChange,
   category,
   onCategoryChange,
   packageId,
   onPackageIdChange,
   categories = [],
   packages = [],
+  placeholder = 'Search by number, subject, reference, or package…',
   onClear
 }) {
-  const hasFilters = Boolean(q || status || category || packageId);
+  const hasFilters = Boolean(q || status || level || category || packageId);
 
   return (
     <div className="rounded-lg border border-line bg-sheet p-4">
@@ -37,9 +40,9 @@ export function SearchBox({
             type="search"
             value={q}
             onChange={(e) => onQChange(e.target.value)}
-            placeholder="Search by number, subject, reference, or package…"
+            placeholder={placeholder}
             aria-label="Search grievances"
-            className="min-h-[44px] w-full rounded-md border border-outline-variant bg-surface-container-lowest py-2 pl-10 pr-3 text-body-md text-ink placeholder:text-ink-muted focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+            className="min-h-11 w-full rounded-md border border-outline-variant bg-surface-container-lowest py-2 pl-10 pr-3 text-body-md text-ink placeholder:text-ink-muted focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
           />
         </div>
 
@@ -48,7 +51,7 @@ export function SearchBox({
             value={status}
             onChange={(e) => onStatusChange(e.target.value)}
             aria-label="Filter by status"
-            className="min-h-[44px] rounded-md border border-outline-variant bg-surface-container-lowest px-3 py-2 text-body-sm text-ink focus:border-primary focus:outline-none"
+            className="min-h-11 rounded-md border border-outline-variant bg-surface-container-lowest px-3 py-2 text-body-sm text-ink focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
           >
             <option value="">All statuses</option>
             {STATUS_OPTIONS.map((s) => (
@@ -58,11 +61,25 @@ export function SearchBox({
             ))}
           </select>
 
+          {typeof onLevelChange === 'function' && (
+            <select
+              value={level || ''}
+              onChange={(e) => onLevelChange(e.target.value)}
+              aria-label="Filter by level"
+              className="min-h-11 rounded-md border border-outline-variant bg-surface-container-lowest px-3 py-2 text-body-sm text-ink focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+            >
+              <option value="">All levels</option>
+              <option value="1">Level 1</option>
+              <option value="2">Level 2</option>
+              <option value="3">Level 3</option>
+            </select>
+          )}
+
           <select
             value={category}
             onChange={(e) => onCategoryChange(e.target.value)}
             aria-label="Filter by category"
-            className="min-h-[44px] rounded-md border border-outline-variant bg-surface-container-lowest px-3 py-2 text-body-sm text-ink focus:border-primary focus:outline-none"
+            className="min-h-11 rounded-md border border-outline-variant bg-surface-container-lowest px-3 py-2 text-body-sm text-ink focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
           >
             <option value="">All categories</option>
             {categories.map((c) => (
@@ -76,7 +93,7 @@ export function SearchBox({
             value={packageId}
             onChange={(e) => onPackageIdChange(e.target.value)}
             aria-label="Filter by package"
-            className="min-h-[44px] rounded-md border border-outline-variant bg-surface-container-lowest px-3 py-2 text-body-sm text-ink focus:border-primary focus:outline-none"
+            className="min-h-11 rounded-md border border-outline-variant bg-surface-container-lowest px-3 py-2 text-body-sm text-ink focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
           >
             <option value="">All packages</option>
             {packages.map((p) => (
@@ -90,7 +107,7 @@ export function SearchBox({
             <button
               type="button"
               onClick={onClear}
-              className="inline-flex min-h-[44px] items-center gap-1 rounded-md border border-line bg-surface-container-low px-3 py-2 text-label-md text-ink-muted transition hover:bg-surface-container hover:text-ink"
+              className="inline-flex min-h-11 items-center gap-1 rounded-md border border-line bg-surface-container-low px-3 py-2 text-label-md text-ink-muted transition hover:bg-surface-container hover:text-ink"
             >
               <X className="h-4 w-4" aria-hidden="true" />
               Clear

@@ -190,7 +190,7 @@ export function OfficerDetailPage() {
       type="button"
       onClick={primaryAction.onClick}
       disabled={primaryAction.disabled}
-      className="flex min-h-[44px] w-full items-center justify-center rounded-md bg-primary px-4 py-2.5 text-label-lg text-on-primary disabled:opacity-50"
+      className="flex min-h-11 w-full items-center justify-center rounded-md bg-primary px-4 py-2.5 text-label-lg text-on-primary disabled:opacity-50"
     >
       {primaryAction.label}
     </button>
@@ -201,7 +201,7 @@ export function OfficerDetailPage() {
       <div className="mb-4">
         <Link
           to="/queue"
-          className="inline-flex min-h-[44px] items-center gap-1.5 text-label-lg text-ink-muted hover:text-ink"
+          className="inline-flex min-h-11 items-center gap-1.5 text-label-lg text-ink-muted hover:text-ink"
         >
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
           <span>Back to queue</span>
@@ -242,7 +242,7 @@ export function OfficerDetailPage() {
                 type="button"
                 onClick={() => setAskOpen(true)}
                 disabled={acting}
-                className="inline-flex min-h-[44px] items-center gap-2 rounded-md border border-line bg-sheet px-4 py-2 text-label-lg text-ink transition hover:bg-surface-container disabled:opacity-50"
+                className="inline-flex min-h-11 items-center gap-2 rounded-md border border-line bg-sheet px-4 py-2 text-label-lg text-ink transition hover:bg-surface-container disabled:opacity-50"
               >
                 <HelpCircle className="h-4 w-4" aria-hidden="true" />
                 <span>Ask contractor</span>
@@ -253,7 +253,7 @@ export function OfficerDetailPage() {
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
             <div className="space-y-6 lg:col-span-2">
               <section className="rounded-lg border border-line bg-sheet p-5">
-                <h2 className="font-serif text-headline-sm text-ink">Details</h2>
+                <h2 className="font-headline text-headline-sm text-ink">Details</h2>
                 <p className="mt-2 whitespace-pre-wrap text-body-md text-ink">
                   {grievance.description}
                 </p>
@@ -344,7 +344,7 @@ export function OfficerDetailPage() {
                     <button
                       type="submit"
                       disabled={acting || !noteText.trim()}
-                      className="inline-flex min-h-[44px] items-center gap-2 rounded-md bg-ink px-4 py-2 text-label-md text-paper transition hover:opacity-90 disabled:opacity-50"
+                      className="inline-flex min-h-11 items-center gap-2 rounded-md bg-ink px-4 py-2 text-label-md text-paper transition hover:opacity-90 disabled:opacity-50"
                     >
                       <Send className="h-4 w-4" aria-hidden="true" />
                       <span>Save internal note</span>
@@ -361,7 +361,7 @@ export function OfficerDetailPage() {
                           <li key={a.id} className="text-body-sm">
                             <a
                               href={`/internal-attachments/${a.id}`}
-                              className="inline-flex min-h-[44px] items-center gap-1.5 text-primary hover:underline"
+                              className="inline-flex min-h-11 items-center gap-1.5 text-primary hover:underline"
                             >
                               <Paperclip className="h-4 w-4" aria-hidden="true" />
                               <span>{a.originalName}</span>
@@ -385,12 +385,12 @@ export function OfficerDetailPage() {
                         type="file"
                         aria-label="Upload internal attachment"
                         onChange={(e) => setInternalFile(e.target.files?.[0] || null)}
-                        className="min-h-[44px] text-body-sm text-ink file:mr-3 file:rounded-md file:border file:border-line file:bg-sheet file:px-3 file:py-2 file:text-label-md"
+                        className="min-h-11 text-body-sm text-ink file:mr-3 file:rounded-md file:border file:border-line file:bg-sheet file:px-3 file:py-2 file:text-label-md"
                       />
                       <button
                         type="submit"
                         disabled={acting || !internalFile}
-                        className="min-h-[44px] rounded-md border border-line bg-sheet px-4 py-2 text-label-md text-ink hover:bg-surface-container disabled:opacity-50"
+                        className="min-h-11 rounded-md border border-line bg-sheet px-4 py-2 text-label-md text-ink hover:bg-surface-container disabled:opacity-50"
                       >
                         Upload internal file
                       </button>
@@ -402,7 +402,7 @@ export function OfficerDetailPage() {
               <section className="rounded-lg border border-line bg-sheet p-5">
                 <div className="flex items-center gap-2">
                   <History className="h-4 w-4 text-ink-muted" aria-hidden="true" />
-                  <h2 className="font-serif text-headline-sm text-ink">Audit history</h2>
+                  <h2 className="font-headline text-headline-sm text-ink">Audit history</h2>
                 </div>
                 {history.length === 0 ? (
                   <p className="mt-2 text-body-sm text-ink-muted">No audit entries yet.</p>
@@ -466,14 +466,14 @@ export function OfficerDetailPage() {
             <button
               type="button"
               onClick={() => setResolveOpen(false)}
-              className="min-h-[44px] rounded-md border border-line px-4 py-2 text-label-lg text-ink"
+              className="min-h-11 rounded-md border border-line px-4 py-2 text-label-lg text-ink"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={acting || !resolutionText.trim()}
-              className="inline-flex min-h-[44px] items-center gap-2 rounded-md bg-primary px-4 py-2 text-label-lg text-on-primary disabled:opacity-50"
+              className="inline-flex min-h-11 items-center gap-2 rounded-md bg-primary px-4 py-2 text-label-lg text-on-primary disabled:opacity-50"
             >
               <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
               <span>Confirm resolution</span>
@@ -516,14 +516,14 @@ export function OfficerDetailPage() {
             <button
               type="button"
               onClick={() => setAskOpen(false)}
-              className="min-h-[44px] rounded-md border border-line px-4 py-2 text-label-lg text-ink"
+              className="min-h-11 rounded-md border border-line px-4 py-2 text-label-lg text-ink"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={acting || !askMessage.trim()}
-              className="inline-flex min-h-[44px] items-center gap-2 rounded-md bg-primary px-4 py-2 text-label-lg text-on-primary disabled:opacity-50"
+              className="inline-flex min-h-11 items-center gap-2 rounded-md bg-primary px-4 py-2 text-label-lg text-on-primary disabled:opacity-50"
             >
               <Send className="h-4 w-4" aria-hidden="true" />
               <span>Send question</span>

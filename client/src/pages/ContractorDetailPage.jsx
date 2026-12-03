@@ -221,7 +221,7 @@ export function ContractorDetailPage() {
         type="button"
         onClick={primaryAction.onClick}
         disabled={primaryAction.disabled}
-        className="min-h-[44px] shrink-0 rounded-md bg-primary px-4 py-2 text-label-lg text-on-primary"
+        className="min-h-11 shrink-0 rounded-md bg-primary px-4 py-2 text-label-lg text-on-primary"
       >
         {primaryAction.label}
       </button>
@@ -238,7 +238,7 @@ export function ContractorDetailPage() {
     <AppShell stickyBottomBar={stickyBottomBar}>
       <Link
         to="/grievances"
-        className="inline-flex min-h-[44px] items-center gap-2 text-label-lg text-primary hover:underline"
+        className="inline-flex min-h-11 items-center gap-2 text-label-lg text-primary hover:underline"
       >
         <ArrowLeft className="h-4 w-4" aria-hidden="true" />
         Back to my grievances
@@ -280,7 +280,7 @@ export function ContractorDetailPage() {
         <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
           <div className="space-y-5 lg:col-span-2">
             <section className="rounded-lg border border-line bg-sheet p-5">
-              <h2 className="font-serif text-headline-sm text-ink">Details</h2>
+              <h2 className="font-headline text-headline-sm text-ink">Details</h2>
               <p className="mt-2 whitespace-pre-wrap text-body-md text-ink">
                 {grievance.description}
               </p>
@@ -318,7 +318,7 @@ export function ContractorDetailPage() {
 
             {grievance.resolutionText && (
               <section className="rounded-lg border border-primary/40 bg-primary-light/50 p-5">
-                <h2 className="font-serif text-headline-sm text-ink">Resolution reply</h2>
+                <h2 className="font-headline text-headline-sm text-ink">Resolution reply</h2>
                 <p className="mt-2 whitespace-pre-wrap text-body-md text-ink">
                   {grievance.resolutionText}
                 </p>
@@ -334,7 +334,7 @@ export function ContractorDetailPage() {
                       type="button"
                       onClick={() => setAcceptOpen(true)}
                       disabled={acting}
-                      className="inline-flex min-h-[44px] items-center gap-2 rounded-md bg-primary px-5 py-2.5 text-label-lg text-on-primary transition hover:bg-primary-container"
+                      className="inline-flex min-h-11 items-center gap-2 rounded-md bg-primary px-5 py-2.5 text-label-lg text-on-primary transition hover:bg-primary-container"
                     >
                       <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
                       <span>Accept and close</span>
@@ -343,7 +343,7 @@ export function ContractorDetailPage() {
                       type="button"
                       onClick={() => setDisputeOpen(true)}
                       disabled={acting}
-                      className="inline-flex min-h-[44px] items-center gap-2 rounded-md border border-error/40 bg-sheet px-5 py-2.5 text-label-lg text-error transition hover:bg-error-light"
+                      className="inline-flex min-h-11 items-center gap-2 rounded-md border border-error/40 bg-sheet px-5 py-2.5 text-label-lg text-error transition hover:bg-error-light"
                     >
                       <RotateCcw className="h-4 w-4" aria-hidden="true" />
                       <span>Submit dispute</span>
@@ -355,7 +355,7 @@ export function ContractorDetailPage() {
 
             {canReply && (
               <section className="rounded-lg border border-tertiary/50 bg-tertiary-light/50 p-5">
-                <h2 className="font-serif text-headline-sm text-ink">Your reply</h2>
+                <h2 className="font-headline text-headline-sm text-ink">Your reply</h2>
                 <p className="mt-1 text-body-sm text-ink-muted">
                   The officer requested more details. Sending your reply resumes the deadline clock.
                 </p>
@@ -383,13 +383,13 @@ export function ContractorDetailPage() {
                       type="file"
                       accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png"
                       onChange={(e) => setReplyFile(e.target.files?.[0] || null)}
-                      className="mt-1 block w-full text-body-sm text-ink file:mr-3 file:min-h-[44px] file:rounded-md file:border file:border-line file:bg-sheet file:px-4 file:py-2 file:text-label-md"
+                      className="mt-1 block w-full text-body-sm text-ink file:mr-3 file:min-h-11 file:rounded-md file:border file:border-line file:bg-sheet file:px-4 file:py-2 file:text-label-md"
                     />
                   </div>
                   <button
                     type="submit"
                     disabled={acting || !replyText.trim()}
-                    className="inline-flex min-h-[44px] items-center gap-2 rounded-md bg-primary px-5 py-2.5 text-label-lg text-on-primary transition hover:bg-primary-container disabled:opacity-50"
+                    className="inline-flex min-h-11 items-center gap-2 rounded-md bg-primary px-5 py-2.5 text-label-lg text-on-primary transition hover:bg-primary-container disabled:opacity-50"
                   >
                     <Send className="h-4 w-4" aria-hidden="true" />
                     <span>{acting ? 'Sending…' : 'Send reply'}</span>
@@ -399,7 +399,7 @@ export function ContractorDetailPage() {
             )}
 
             <section>
-              <h2 className="mb-3 font-serif text-headline-sm text-ink">Messages</h2>
+              <h2 className="mb-3 font-headline text-headline-sm text-ink">Messages</h2>
               <Timeline
                 messages={messages}
                 attachments={attachments}
@@ -430,7 +430,7 @@ export function ContractorDetailPage() {
           <button
             type="button"
             onClick={() => setAcceptOpen(false)}
-            className="min-h-[44px] rounded-md border border-line bg-surface-container-low px-4 py-2 text-label-lg text-ink"
+            className="min-h-11 rounded-md border border-line bg-surface-container-low px-4 py-2 text-label-lg text-ink"
           >
             Cancel
           </button>
@@ -438,7 +438,7 @@ export function ContractorDetailPage() {
             type="button"
             onClick={handleAccept}
             disabled={acting}
-            className="min-h-[44px] rounded-md bg-primary px-5 py-2 text-label-lg text-on-primary"
+            className="min-h-11 rounded-md bg-primary px-5 py-2 text-label-lg text-on-primary"
           >
             {acting ? 'Closing…' : 'Accept and close'}
           </button>
@@ -473,14 +473,14 @@ export function ContractorDetailPage() {
             <button
               type="button"
               onClick={() => setDisputeOpen(false)}
-              className="min-h-[44px] rounded-md border border-line bg-surface-container-low px-4 py-2 text-label-lg text-ink"
+              className="min-h-11 rounded-md border border-line bg-surface-container-low px-4 py-2 text-label-lg text-ink"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={acting || !disputeReason.trim()}
-              className="min-h-[44px] rounded-md bg-error px-5 py-2 text-label-lg text-on-error disabled:opacity-50"
+              className="min-h-11 rounded-md bg-error px-5 py-2 text-label-lg text-on-error disabled:opacity-50"
             >
               {acting ? 'Submitting…' : 'Submit dispute'}
             </button>

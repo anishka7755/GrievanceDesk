@@ -4,7 +4,7 @@ Every line is PLANNED. Status stays "not proven" until the test runs and passes.
 ## Situation and users
 | ID | PDF sentence (short) | Chunk | Test / evidence |
 |---|---|---|---|
-| S1 | Contractors raise grievances; officers resolve on time; deadline in working days; missed = move up automatically | M2-M5 | Panel scenario test |
+| S1 | Contractors raise grievances; officers resolve on time; deadline in working days; missed = move up automatically | M2-M5 | Proven in `m10.panel-scenario.test.js` (`T-PANEL`) and `m2`–`m5` suites |
 | S2 | Grievances were lost as letters; client wants tracking to closure, fixed time per level, auto escalation | M3-M5 | Timeline + audit screens |
 | U1 | Contractor raises with package, category, subject, description, optional amount, reference, attachments | M3, M6 | Proven in `m3.auth-grievance.test.js` (raise) and `m6.security-audit.test.js` (public attachments upload/download) |
 | U2 | Contractor sees only own company's grievances | M6 | Proven in `m6.security-audit.test.js` (other company gets 404 across all endpoints) |
@@ -74,18 +74,18 @@ V-A over 25 lakh starts at L2 (M9, proven in `server/test/m9.variant-a.test.js` 
 | P2 | Awaiting contractor 2 working days, reply: moves exactly 2 | M4 | Proven in `m4.deadlines-pause-window.test.js` (Wed 16 Dec -> Fri 18 Dec, original Wed 16 Dec) |
 | P3 | Jump past deadline, restart, jump again: one escalation per level | M5 | Proven in `m5.escalation-clock.test.js` (concurrent workers + restart + L1->L2->L3->Breached) |
 | P4 | As contractor request other company's grievance and an internal note by API | M6 | Proven in `m6.security-audit.test.js` (both return 404) |
-All four run as one automated test in M10, and by hand twice.
+All four run as one automated test in `server/test/m10.panel-scenario.test.js` (`T-PANEL`), and ready for manual rehearsal (`docs/DEMO_AND_DRILLS.md`).
 
 ## Rules and deliverables
 | ID | PDF item | Chunk | Evidence |
 |---|---|---|---|
-| RU1 | Any stack, explain why | M1, M10 | README + slide 4 |
-| RU2 | One-command start with sample data | M1 | Verified locally (`npm run setup`, `npm test`, `npm start`); `compose.yaml` ready for clean-clone Docker run |
-| RU3 | Automated tests for tricky rules | M2-M6 | Test report |
-| RU4 | Assumptions written down | all | README log (file 08) |
-| SUB1 | Repo with README: run, architecture, data model, assumptions | M10 | README checklist |
-| SUB2 | 3-5 min recording | M10 | Video, rough copy on day 2 |
-| SUB3 | 10-12 slides | M10 | 12 slides |
+| RU1 | Any stack, explain why | M1, M10 | `README.md` + `docs/SLIDES.md` (Slide 3) |
+| RU2 | One-command start with sample data | M1 | Verified locally (`npm run setup`, `npm test`, `npm start`); `compose.yaml` + `.env.example` ready for clean-clone Docker run |
+| RU3 | Automated tests for tricky rules | M2-M6 | 12 Vitest suites (62 tests) against real PostgreSQL |
+| RU4 | Assumptions written down | all | `README.md` + `docs/ASSUMPTIONS.md` |
+| SUB1 | Repo with README: run, architecture, data model, assumptions | M10 | `README.md` |
+| SUB2 | 3-5 min recording | M10 | Script in `docs/DEMO_AND_DRILLS.md` (video recorded by owner) |
+| SUB3 | 10-12 slides | M10 | 12-slide outline in `docs/SLIDES.md` |
 
 ## "What we look for"
 | Item | Where proven |

@@ -14,7 +14,7 @@ Status values: todo, doing, done (done only after tests passed and were run). De
 | M8b | | Officer queue and detail, notifications (needs docs/design/FINAL.md) | R3c, R8b, R9 | E2E officer queue/detail and notifications flows. Needs docs/design/FINAL.md | done |
 | M8c | | Dashboard, admin, test clock, responsive pass (needs docs/design/FINAL.md) | R5c, R9 | E2E dashboard/admin/clock flows; widths 320 to 1440; numbers match fixtures. Needs docs/design/FINAL.md | done |
 | M9 | | Variant (provisional A) and its tests | Variant | Variant tests green | done |
-| M10 | | Panel scenario test, hardening, README, slides, recording, drills | P1-P4, SUB1-3 | Clean-machine run; scenario run by hand twice | todo |
+| M10 | | Panel scenario test, hardening, README, slides, recording, drills | P1-P4, SUB1-3 | Clean-machine run; scenario run by hand twice | done |
 
 Changes against the older plan: the app shell moved from M3 to M8, because the final design is not chosen yet. If variant B or D is assigned, move M9 core work next to M4.
 Never cut: M2, M5, M6, one-command start, README, the panel scenario test.

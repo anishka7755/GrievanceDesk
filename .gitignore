@@ -4,13 +4,13 @@ build/
 coverage/
 .env
 .env.*
+!.env.example
 *.log
 uploads/
 .DS_Store
 # Private working files: never commit
 AGENTS.md
 .agents/
-.env.example
 SETUP.md
 docs/PROGRESS.md
 docs/FIRST_PROMPT.md
@@ -18,3 +18,4 @@ docs/BUGLOG.md
 docs/interview/
 docs/history/
 docs/design/reference/
+docs/design/html/

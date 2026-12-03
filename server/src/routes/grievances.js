@@ -61,8 +61,20 @@ export function createGrievancesRouter({ pool }) {
 
   router.get('/grievances', requireAuth, async (req, res, next) => {
     try {
-      const grievances = await listGrievances(pool, { actor: req.user });
-      res.status(200).json({ grievances });
+      const result = await listGrievances(pool, {
+        actor: req.user,
+        filters: {
+          q: req.query.q,
+          status: req.query.status,
+          level: req.query.level,
+          category: req.query.category,
+          packageId: req.query.packageId || req.query.package,
+          tab: req.query.tab,
+          page: req.query.page,
+          pageSize: req.query.pageSize
+        }
+      });
+      res.status(200).json(result);
     } catch (err) {
       next(err);
     }

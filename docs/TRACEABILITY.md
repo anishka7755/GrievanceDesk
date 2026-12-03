@@ -30,7 +30,7 @@ Every line is PLANNED. Status stays "not proven" until the test runs and passes.
 | R2e | After 18:00 counts from next working day | M2 | Proven in `m2.calendar.test.js` (17:59, 18:00, 18:01, midnight) |
 | R3a | Awaiting contractor stops the clock | M4 | Proven in `m4.deadlines-pause-window.test.js` (`ask` pauses + `P2` k=2) |
 | R3b | Reply moves deadline by paused working days | M4 | Proven in `m4.deadlines-pause-window.test.js` (k=0, holiday, cumulative pauses) |
-| R3c | Screen shows original and current deadline | M8 | Component/E2E check |
+| R3c | Screen shows original and current deadline | M8 | API `deadlineExplain` proven in `m8a.api-support.test.js`; `DeadlineCard` & `WhyDeadline` built in `client/` (M8a, browser E2E pending) |
 | R4a | Past deadline moves to next level with new deadline | M5 | Proven in `m5.escalation-clock.test.js` (ack and resolve overdue escalations) |
 | R4b | After L3 Breached | M5 | Proven in `m5.escalation-clock.test.js` (`breached_at` set once at L3, stays open) |
 | R4c | Happens with nobody online | M5 | Proven in `m5.escalation-clock.test.js` (`runWorkerTick` with no HTTP request) |

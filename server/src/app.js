@@ -16,6 +16,7 @@ import { createAdminClockRouter } from './routes/adminClock.js';
 import { createAdminRoutingRouter } from './routes/adminRouting.js';
 import { createAuthRouter } from './routes/auth.js';
 import { createGrievancesRouter } from './routes/grievances.js';
+import { createMetaRouter } from './routes/meta.js';
 import { createNotificationsRouter } from './routes/notifications.js';
 import { createThreadRouter } from './routes/thread.js';
 import { AppError } from './services/errors.js';
@@ -51,7 +52,8 @@ export function createApp(options = {}) {
     }
   });
 
-  app.use(createAuthRouter({ pool, loginRateLimiter }));
+  app.use(createAuthRouter({ pool, loginRateLimiter, devMode }));
+  app.use(createMetaRouter({ pool, devMode }));
   app.use(createGrievancesRouter({ pool }));
   app.use(createNotificationsRouter({ pool }));
   app.use(createThreadRouter({ pool, uploadOptions: options.uploadOptions }));
@@ -62,7 +64,7 @@ export function createApp(options = {}) {
 
   if (fs.existsSync(CLIENT_DIST)) {
     app.use(express.static(CLIENT_DIST));
-    app.get('/', (_req, res) => {
+    app.get(/^\/(?!auth|me|meta|grievances|attachments|internal-attachments|notifications|dashboard|admin|health).*/, (_req, res) => {
       res.sendFile(path.join(CLIENT_DIST, 'index.html'));
     });
   }

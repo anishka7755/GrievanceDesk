@@ -4,6 +4,7 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const API_TARGET = 'http://localhost:3000';
 
 export default defineConfig({
   root: __dirname,
@@ -15,7 +16,16 @@ export default defineConfig({
   server: {
     port: 5173,
     proxy: {
-      '/health': 'http://localhost:3000'
+      '/health': API_TARGET,
+      '/auth': API_TARGET,
+      '/me': API_TARGET,
+      '/meta': API_TARGET,
+      '/grievances': API_TARGET,
+      '/attachments': API_TARGET,
+      '/internal-attachments': API_TARGET,
+      '/notifications': API_TARGET,
+      '/dashboard': API_TARGET,
+      '/admin': API_TARGET
     }
   }
 });

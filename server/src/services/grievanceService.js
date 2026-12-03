@@ -1,14 +1,17 @@
 import { startDateForEvent } from '../domain/calendar.js';
+import { toIstDateString, toIstDateTime } from '../domain/clock.js';
 import {
   computeDisputeWindow,
   computeInitialDeadlines,
   computePausedExtension,
   computeReopenDeadline,
+  computeTimeLeftSummary,
+  explainDeadline,
   isOverdue
 } from '../domain/sla.js';
-import { getCurrentOfficerId, validateTransition } from '../domain/transitions.js';
+import { ACTION_OWNER, getCurrentOfficerId, validateTransition } from '../domain/transitions.js';
 import { determineInitialLevel } from '../domain/variant/index.js';
-import { loadHolidays, loadSlaPolicy, readClockNow } from './clockService.js';
+import { loadHolidayMap, loadHolidays, loadSlaPolicy, readClockNow } from './clockService.js';
 import { AppError } from './errors.js';
 import { escalateIfDue, findMissedDeadline } from './escalationService.js';
 import { notifyStatusChange } from './notificationService.js';
@@ -63,7 +66,8 @@ export function serializeGrievanceForStaff(row) {
     l1Id: row.l1_id ?? null,
     l2Id: row.l2_id,
     l3Id: row.l3_id,
-    currentOfficerId: getCurrentOfficerId(row)
+    currentOfficerId: getCurrentOfficerId(row),
+    currentOfficerName: row.current_officer_name ?? null
   };
 }
 
@@ -74,10 +78,16 @@ function serializeForActor(row, actor) {
 }
 
 const GRIEVANCE_SELECT = `
-  SELECT g.*, p.code AS package_code, p.name AS package_name, c.name AS company_name
+  SELECT g.*, p.code AS package_code, p.name AS package_name, c.name AS company_name,
+         cu.name AS current_officer_name
   FROM grievances g
   JOIN packages p ON p.id = g.package_id
   JOIN companies c ON c.id = g.company_id
+  LEFT JOIN users cu ON cu.id = CASE g.level
+    WHEN 1 THEN g.l1_id
+    WHEN 2 THEN g.l2_id
+    ELSE g.l3_id
+  END
 `;
 
 /**
@@ -220,12 +230,157 @@ export async function createGrievance(pool, { actor, input }) {
   }
 }
 
+const ACTION_BUTTON_LABELS = {
+  acknowledge: 'Acknowledge',
+  start_review: 'Start review',
+  ask: 'Ask contractor',
+  resolve: 'Resolve with written reply',
+  reply: 'Send reply',
+  accept: 'Accept and close',
+  dispute: 'Submit dispute'
+};
+
+function computeNextText(row, actorRole, timeSummary, clockAt) {
+  switch (row.status) {
+    case 'Submitted':
+      return actorRole === 'contractor' ? 'Awaiting officer acknowledgement' : 'Acknowledge receipt';
+    case 'Acknowledged':
+      return actorRole === 'contractor' ? 'Awaiting officer review' : 'Start review';
+    case 'Under review':
+      return actorRole === 'contractor'
+        ? 'Officer reviewing your grievance'
+        : 'Resolve with written reply or ask contractor';
+    case 'Awaiting contractor':
+      return actorRole === 'contractor'
+        ? 'Reply with requested details'
+        : 'Waiting for contractor reply';
+    case 'Resolved': {
+      const windowOpen =
+        row.dispute_until != null &&
+        toIstDateTime(clockAt).toMillis() <= toIstDateTime(row.dispute_until).toMillis();
+      if (!windowOpen) {
+        return 'Dispute window closed';
+      }
+      return actorRole === 'contractor'
+        ? 'Accept or dispute resolution'
+        : 'Awaiting contractor acceptance';
+    }
+    case 'Reopened':
+      return actorRole === 'contractor'
+        ? 'Reopened — awaiting officer review'
+        : 'Start review';
+    case 'Closed':
+      return 'Closed';
+    default:
+      return timeSummary.timeLeftText;
+  }
+}
+
+function computeAllowedActions({ row, actor, clockAt }) {
+  const actions = Object.keys(ACTION_OWNER);
+  const missed = findMissedDeadline(row, clockAt).missed;
+  const disputeWindowOpen =
+    row.status === 'Resolved' &&
+    row.dispute_until != null &&
+    toIstDateTime(clockAt).toMillis() <= toIstDateTime(row.dispute_until).toMillis();
+
+  return actions.map((action) => {
+    const label = ACTION_BUTTON_LABELS[action] || action;
+    if (ACTION_OWNER[action] === 'current_officer' && missed) {
+      return {
+        action,
+        label,
+        allowed: false,
+        reason: 'The deadline for this grievance has passed and it is pending escalation.'
+      };
+    }
+    const check = validateTransition({ grievance: row, action, actor });
+    if (!check.ok) {
+      return {
+        action,
+        label,
+        allowed: false,
+        reason: check.reason
+      };
+    }
+    if ((action === 'accept' || action === 'dispute') && !disputeWindowOpen) {
+      return {
+        action,
+        label,
+        allowed: false,
+        reason: 'The 10-working-day dispute window has closed.'
+      };
+    }
+    return { action, label, allowed: true, reason: null };
+  });
+}
+
+async function buildPausedIntervals(pool, grievanceId) {
+  const { rows } = await pool.query(
+    `SELECT action, new, clock_at
+     FROM audit_log
+     WHERE entity = 'grievance'
+       AND entity_id = $1
+       AND action IN ('grievance.ask', 'grievance.reply')
+       AND id >= COALESCE(
+         (SELECT MAX(id) FROM audit_log
+          WHERE entity = 'grievance' AND entity_id = $1 AND action = 'grievance.create'),
+         0
+       )
+     ORDER BY id ASC`,
+    [String(grievanceId)]
+  );
+
+  const intervals = [];
+  let openPause = null;
+  for (const r of rows) {
+    const data = r.new || {};
+    if (r.action === 'grievance.ask') {
+      openPause = {
+        start: data.pauseStartDate || toIstDateString(r.clock_at),
+        end: null,
+        workingDays: 0
+      };
+    } else if (r.action === 'grievance.reply' && openPause) {
+      openPause.end = data.replyStartDate || toIstDateString(r.clock_at);
+      openPause.workingDays = Number(data.pausedWorkingDays || 0);
+      intervals.push(openPause);
+      openPause = null;
+    }
+  }
+  if (openPause) {
+    intervals.push(openPause);
+  }
+  return intervals;
+}
+
+function enrichRowSummary(row, actor, clockAt, holidays) {
+  const base = serializeForActor(row, actor);
+  const timeSummary = computeTimeLeftSummary({
+    now: clockAt,
+    dueAt: row.current_due_at,
+    pausedAt: row.paused_at,
+    status: row.status,
+    disputeUntil: row.dispute_until,
+    holidays
+  });
+
+  return {
+    ...base,
+    isOverdue: timeSummary.isOverdue,
+    isPaused: row.paused_at != null,
+    workingDaysLeft: timeSummary.workingDaysLeft,
+    timeLeftText: timeSummary.timeLeftText,
+    nextText: computeNextText(row, actor.role, timeSummary, clockAt)
+  };
+}
+
 /**
- * List grievances visible to the signed-in actor.
+ * List grievances visible to the signed-in actor with optional search, filters, tabs, and pagination.
  * @param {import('pg').Pool} pool
- * @param {{ actor: { id: number, role: string, companyId: number | null } }} params
+ * @param {{ actor: { id: number, role: string, companyId: number | null }, filters?: object }} params
  */
-export async function listGrievances(pool, { actor }) {
+export async function listGrievances(pool, { actor, filters = {} }) {
   let whereClause = '';
   let params = [];
 
@@ -242,11 +397,126 @@ export async function listGrievances(pool, { actor }) {
     params = [actor.id];
   }
 
-  const { rows } = await pool.query(
-    `${GRIEVANCE_SELECT} ${whereClause} ORDER BY g.id DESC`,
-    params
-  );
-  return rows.map((row) => serializeForActor(row, actor));
+  const [{ rows }, clockAt, holidays] = await Promise.all([
+    pool.query(`${GRIEVANCE_SELECT} ${whereClause} ORDER BY g.id DESC`, params),
+    readClockNow(pool),
+    loadHolidays(pool)
+  ]);
+
+  const enriched = rows.map((row) => enrichRowSummary(row, actor, clockAt, holidays));
+
+  const tabCounts = {
+    all: enriched.length,
+    needs_reply: enriched.filter((g) => g.status === 'Awaiting contractor').length,
+    confirm_resolution: enriched.filter((g) => g.status === 'Resolved').length,
+    in_progress: enriched.filter((g) =>
+      ['Submitted', 'Acknowledged', 'Under review', 'Reopened'].includes(g.status)
+    ).length,
+    closed: enriched.filter((g) => g.status === 'Closed').length,
+    overdue: enriched.filter((g) => g.status !== 'Closed' && g.status !== 'Resolved' && g.isOverdue).length,
+    due_today: enriched.filter(
+      (g) => g.status !== 'Closed' && g.status !== 'Resolved' && !g.isOverdue && !g.isPaused && g.workingDaysLeft === 0
+    ).length,
+    due_soon: enriched.filter(
+      (g) =>
+        g.status !== 'Closed' &&
+        g.status !== 'Resolved' &&
+        !g.isOverdue &&
+        !g.isPaused &&
+        g.workingDaysLeft != null &&
+        g.workingDaysLeft >= 1 &&
+        g.workingDaysLeft <= 3
+    ).length,
+    awaiting: enriched.filter((g) => g.status === 'Awaiting contractor').length
+  };
+
+  let filtered = enriched;
+
+  const q = typeof filters.q === 'string' ? filters.q.trim().toLowerCase() : '';
+  if (q) {
+    filtered = filtered.filter((g) =>
+      [g.number, g.subject, g.description, g.reference, g.packageCode, g.packageName]
+        .filter(Boolean)
+        .some((field) => String(field).toLowerCase().includes(q))
+    );
+  }
+
+  if (filters.status) {
+    filtered = filtered.filter((g) => g.status === filters.status);
+  }
+  if (filters.level) {
+    const lvl = Number(filters.level);
+    if (Number.isInteger(lvl)) {
+      filtered = filtered.filter((g) => g.level === lvl);
+    }
+  }
+  if (filters.category) {
+    filtered = filtered.filter((g) => g.category === filters.category);
+  }
+  if (filters.packageId) {
+    const pkgId = Number(filters.packageId);
+    if (Number.isInteger(pkgId)) {
+      filtered = filtered.filter((g) => g.packageId === pkgId);
+    }
+  }
+
+  if (filters.tab && filters.tab !== 'all') {
+    switch (filters.tab) {
+      case 'needs_reply':
+      case 'awaiting':
+        filtered = filtered.filter((g) => g.status === 'Awaiting contractor');
+        break;
+      case 'confirm_resolution':
+        filtered = filtered.filter((g) => g.status === 'Resolved');
+        break;
+      case 'in_progress':
+        filtered = filtered.filter((g) =>
+          ['Submitted', 'Acknowledged', 'Under review', 'Reopened'].includes(g.status)
+        );
+        break;
+      case 'closed':
+        filtered = filtered.filter((g) => g.status === 'Closed');
+        break;
+      case 'overdue':
+        filtered = filtered.filter((g) => g.status !== 'Closed' && g.status !== 'Resolved' && g.isOverdue);
+        break;
+      case 'due-today':
+      case 'due_today':
+        filtered = filtered.filter(
+          (g) => g.status !== 'Closed' && g.status !== 'Resolved' && !g.isOverdue && !g.isPaused && g.workingDaysLeft === 0
+        );
+        break;
+      case 'due-soon':
+      case 'due_soon':
+        filtered = filtered.filter(
+          (g) =>
+            g.status !== 'Closed' &&
+            g.status !== 'Resolved' &&
+            !g.isOverdue &&
+            !g.isPaused &&
+            g.workingDaysLeft != null &&
+            g.workingDaysLeft >= 1 &&
+            g.workingDaysLeft <= 3
+        );
+        break;
+      default:
+        break;
+    }
+  }
+
+  const page = Math.max(1, Number(filters.page) || 1);
+  const pageSize = Math.min(100, Math.max(1, Number(filters.pageSize) || 20));
+  const totalCount = filtered.length;
+  const start = (page - 1) * pageSize;
+  const grievances = filtered.slice(start, start + pageSize);
+
+  return {
+    grievances,
+    totalCount,
+    page,
+    pageSize,
+    tabCounts
+  };
 }
 
 /**
@@ -280,7 +550,51 @@ export async function getGrievanceById(pool, { actor, grievanceId }) {
     }
   }
 
-  return serializeForActor(row, actor);
+  const [clockAt, holidays, holidayNames, pausedIntervals] = await Promise.all([
+    readClockNow(pool),
+    loadHolidays(pool),
+    loadHolidayMap(pool),
+    buildPausedIntervals(pool, grievanceId)
+  ]);
+
+  let linkedGrievance = null;
+  if (row.linked_to) {
+    const { rows: linkedRows } = await pool.query(
+      'SELECT id, number, subject, status, company_id FROM grievances WHERE id = $1',
+      [row.linked_to]
+    );
+    if (
+      linkedRows.length > 0 &&
+      (actor.role !== 'contractor' || linkedRows[0].company_id === actor.companyId)
+    ) {
+      linkedGrievance = {
+        id: linkedRows[0].id,
+        number: linkedRows[0].number,
+        subject: linkedRows[0].subject,
+        status: linkedRows[0].status
+      };
+    }
+  }
+
+  const enriched = enrichRowSummary(row, actor, clockAt, holidays);
+  const disputeWindowOpen =
+    row.status === 'Resolved' &&
+    row.dispute_until != null &&
+    toIstDateTime(clockAt).toMillis() <= toIstDateTime(row.dispute_until).toMillis();
+
+  return {
+    ...enriched,
+    disputeWindowOpen,
+    allowedActions: computeAllowedActions({ row, actor, clockAt }),
+    deadlineExplain: explainDeadline({
+      startDate: row.start_date,
+      dueAt: row.current_due_at,
+      holidays,
+      holidayNames,
+      paused: pausedIntervals
+    }),
+    linkedGrievance
+  };
 }
 
 /**

@@ -47,6 +47,9 @@ export function attachUser(pool) {
  */
 export function requireAuth(req, _res, next) {
   if (!req.user) {
+    if (req.sessionId) {
+      return next(new AppError(401, 'session_expired', 'Your session has expired. Please sign in again.'));
+    }
     return next(new AppError(401, 'unauthorized', 'Authentication required.'));
   }
   return next();
@@ -59,6 +62,9 @@ export function requireAuth(req, _res, next) {
 export function requireRole(...roles) {
   return (req, _res, next) => {
     if (!req.user) {
+      if (req.sessionId) {
+        return next(new AppError(401, 'session_expired', 'Your session has expired. Please sign in again.'));
+      }
       return next(new AppError(401, 'unauthorized', 'Authentication required.'));
     }
     if (!roles.includes(req.user.role)) {

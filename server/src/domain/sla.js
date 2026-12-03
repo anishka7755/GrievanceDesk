@@ -2,6 +2,7 @@ import {
   addWorkingDays,
   countWorkingDaysBetween,
   endOfOfficeDay,
+  explainWorkingDays,
   startDateForEvent
 } from './calendar.js';
 import { toIstDateString, toIstDateTime } from './clock.js';
@@ -127,4 +128,106 @@ export function computeDisputeWindow({
  */
 export function isOverdue(now, dueAt) {
   return toIstDateTime(now).toMillis() > toIstDateTime(dueAt).toMillis();
+}
+
+/**
+ * Build a deadline explanation object for the "Why this deadline?" panel.
+ * @param {object} params
+ * @param {string} params.startDate
+ * @param {string | import('luxon').DateTime | Date} params.dueAt
+ * @param {Set<string>} [params.holidays]
+ * @param {Map<string, string>} [params.holidayNames]
+ * @param {Array<{ start: string, end: string | null, workingDays: number }>} [params.paused]
+ */
+export function explainDeadline({
+  startDate,
+  dueAt,
+  holidays = new Set(),
+  holidayNames = new Map(),
+  paused = []
+}) {
+  const endDate = toIstDateString(dueAt);
+  const { startDay, counted, skipped } = explainWorkingDays({
+    startDate,
+    endDate,
+    holidays,
+    holidayNames
+  });
+  return { startDay, counted, skipped, paused };
+}
+
+/**
+ * Compute human-readable deadline status text from the injected clock.
+ * @param {object} params
+ * @param {string | import('luxon').DateTime | Date} params.now
+ * @param {string | import('luxon').DateTime | Date} params.dueAt
+ * @param {string | null} [params.pausedAt]
+ * @param {string} params.status
+ * @param {string | import('luxon').DateTime | Date | null} [params.disputeUntil]
+ * @param {Set<string>} [params.holidays]
+ * @returns {{ isOverdue: boolean, workingDaysLeft: number | null, timeLeftText: string }}
+ */
+export function computeTimeLeftSummary({
+  now,
+  dueAt,
+  pausedAt = null,
+  status,
+  disputeUntil = null,
+  holidays = new Set()
+}) {
+  if (status === 'Closed') {
+    return { isOverdue: false, workingDaysLeft: null, timeLeftText: 'Closed' };
+  }
+
+  const nowDt = toIstDateTime(now);
+  const nowDate = nowDt.toISODate();
+
+  if (status === 'Resolved') {
+    if (!disputeUntil) {
+      return { isOverdue: false, workingDaysLeft: null, timeLeftText: 'Resolved' };
+    }
+    const windowDt = toIstDateTime(disputeUntil);
+    if (nowDt.toMillis() > windowDt.toMillis()) {
+      return { isOverdue: false, workingDaysLeft: 0, timeLeftText: 'Dispute window closed' };
+    }
+    const windowDate = windowDt.toISODate();
+    if (nowDate === windowDate) {
+      return { isOverdue: false, workingDaysLeft: 0, timeLeftText: 'Window closes today, 6:00 pm' };
+    }
+    const days = countWorkingDaysBetween(nowDate, windowDate, holidays);
+    return {
+      isOverdue: false,
+      workingDaysLeft: days,
+      timeLeftText: `${days} working ${days === 1 ? 'day' : 'days'} left to accept or dispute`
+    };
+  }
+
+  if (pausedAt) {
+    return { isOverdue: false, workingDaysLeft: null, timeLeftText: 'Clock paused' };
+  }
+
+  const dueDt = toIstDateTime(dueAt);
+  if (nowDt.toMillis() > dueDt.toMillis()) {
+    const dueDate = dueDt.toISODate();
+    const overdueDays = countWorkingDaysBetween(dueDate, nowDate, holidays);
+    return {
+      isOverdue: true,
+      workingDaysLeft: -overdueDays,
+      timeLeftText: overdueDays > 0
+        ? `Overdue by ${overdueDays} working ${overdueDays === 1 ? 'day' : 'days'}`
+        : 'Overdue'
+    };
+  }
+
+  const dueDate = dueDt.toISODate();
+  if (nowDate === dueDate) {
+    return { isOverdue: false, workingDaysLeft: 0, timeLeftText: 'Due today, 6:00 pm' };
+  }
+
+  const days = countWorkingDaysBetween(nowDate, dueDate, holidays);
+  return {
+    isOverdue: false,
+    workingDaysLeft: days,
+    timeLeftText: `${days} working ${days === 1 ? 'day' : 'days'} left`
+  };
 }

@@ -126,3 +126,46 @@ export function countWorkingDaysBetween(startExclusiveStr, endInclusiveStr, holi
   }
   return count;
 }
+
+/**
+ * Explain which calendar days between startDate and endDate were counted vs skipped.
+ * @param {object} params
+ * @param {string} params.startDate
+ * @param {string} params.endDate
+ * @param {Set<string>} [params.holidays]
+ * @param {Map<string, string>} [params.holidayNames]
+ * @returns {{ startDay: string, counted: string[], skipped: Array<{ date: string, reason: string }> }}
+ */
+export function explainWorkingDays({
+  startDate,
+  endDate,
+  holidays = new Set(),
+  holidayNames = new Map()
+}) {
+  const start = parseIstDate(startDate);
+  const end = parseIstDate(endDate);
+  const counted = [];
+  const skipped = [];
+
+  if (end.toMillis() <= start.toMillis()) {
+    return { startDay: startDate, counted, skipped };
+  }
+
+  let cursor = start.plus({ days: 1 });
+  while (cursor.toMillis() <= end.toMillis()) {
+    const dateStr = cursor.toISODate();
+    if (isWorkingDay(dateStr, holidays)) {
+      counted.push(dateStr);
+    } else if (holidays.has(dateStr)) {
+      skipped.push({ date: dateStr, reason: holidayNames.get(dateStr) || 'Public holiday' });
+    } else if (cursor.weekday === 7) {
+      skipped.push({ date: dateStr, reason: 'Sunday' });
+    } else if (cursor.weekday === 6) {
+      const satIndex = Math.floor((cursor.day - 1) / 7) + 1;
+      skipped.push({ date: dateStr, reason: satIndex === 2 ? '2nd Saturday' : '4th Saturday' });
+    }
+    cursor = cursor.plus({ days: 1 });
+  }
+
+  return { startDay: startDate, counted, skipped };
+}

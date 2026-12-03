@@ -30,6 +30,20 @@ export async function loadHolidays(txOrPool) {
 }
 
 /**
+ * Load all holidays as a Map<YYYY-MM-DD, name>.
+ * @param {import('pg').Pool | import('pg').PoolClient} txOrPool
+ * @returns {Promise<Map<string, string>>}
+ */
+export async function loadHolidayMap(txOrPool) {
+  const { rows } = await txOrPool.query('SELECT date::text AS date_str, name FROM holidays');
+  const map = new Map();
+  for (const r of rows) {
+    map.set(r.date_str, r.name);
+  }
+  return map;
+}
+
+/**
  * Load SLA policy rows keyed by level (1..3).
  * @param {import('pg').Pool | import('pg').PoolClient} txOrPool
  * @returns {Promise<Record<number, { level: number, ackDays: number | null, resolveDays: number }>>}

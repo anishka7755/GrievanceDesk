@@ -2,6 +2,7 @@ import express from 'express';
 import { z } from 'zod';
 import { SESSION_COOKIE_NAME, requireAuth } from '../middleware/auth.js';
 import { loginWithPassword, logoutSession } from '../services/authService.js';
+import { getDevSignInInfo } from '../services/metaService.js';
 
 const loginSchema = z.object({
   email: z.string().email(),
@@ -10,10 +11,27 @@ const loginSchema = z.object({
 
 /**
  * Create authentication router (/auth/login, /auth/logout, /me).
- * @param {{ pool: import('pg').Pool, loginRateLimiter: import('express').RequestHandler }} params
+ * @param {{ pool: import('pg').Pool, loginRateLimiter: import('express').RequestHandler, devMode?: boolean }} params
  */
-export function createAuthRouter({ pool, loginRateLimiter }) {
+export function createAuthRouter({ pool, loginRateLimiter, devMode = false }) {
   const router = express.Router();
+
+  router.get('/auth/sign-in-info', async (_req, res, next) => {
+    try {
+      if (devMode) {
+        const info = await getDevSignInInfo(pool);
+        return res.status(200).json(info);
+      }
+      const { rows } = await pool.query("SELECT value FROM app_settings WHERE key = 'project_name'");
+      return res.status(200).json({
+        devMode: false,
+        projectName: rows[0]?.value || 'Grievance Desk',
+        accounts: []
+      });
+    } catch (err) {
+      next(err);
+    }
+  });
 
   router.post('/auth/login', loginRateLimiter, async (req, res, next) => {
     try {

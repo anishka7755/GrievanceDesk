@@ -1,27 +1,148 @@
-import { useEffect, useState } from 'react';
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { AppShell } from './components/AppShell.jsx';
+import { LoadingState, NotFoundState, SessionExpiredState } from './components/States.jsx';
+import { AuthProvider, useAuth } from './context/AuthContext.jsx';
+import { ContractorDetailPage } from './pages/ContractorDetailPage.jsx';
+import { ContractorListPage } from './pages/ContractorListPage.jsx';
+import { RaiseWizardPage } from './pages/RaiseWizardPage.jsx';
+import { SignInPage } from './pages/SignInPage.jsx';
+
+function ProtectedRoute({ roles, children }) {
+  const { user, loading, sessionExpired } = useAuth();
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-paper px-4 py-12">
+        <div className="mx-auto max-w-2xl">
+          <LoadingState message="Checking session…" />
+        </div>
+      </div>
+    );
+  }
+
+  if (sessionExpired) {
+    return (
+      <div className="min-h-screen bg-paper px-4 py-12">
+        <SessionExpiredState />
+      </div>
+    );
+  }
+
+  if (!user) {
+    return <Navigate to="/sign-in" replace />;
+  }
+
+  if (roles && !roles.includes(user.role)) {
+    return (
+      <AppShell>
+        <NotFoundState
+          backTo={user.role === 'contractor' ? '/grievances' : '/queue'}
+          backLabel="Return to home"
+        />
+      </AppShell>
+    );
+  }
+
+  return children;
+}
+
+function HomeRedirect() {
+  const { user, loading } = useAuth();
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-paper px-4 py-12">
+        <div className="mx-auto max-w-2xl">
+          <LoadingState />
+        </div>
+      </div>
+    );
+  }
+  if (!user) return <Navigate to="/sign-in" replace />;
+  return <Navigate to={user.role === 'contractor' ? '/grievances' : '/queue'} replace />;
+}
+
+function ComingInNextChunk({ title }) {
+  return (
+    <AppShell>
+      <div className="rounded-lg border border-line bg-sheet p-6">
+        <h1 className="font-serif text-headline-md text-ink">{title}</h1>
+        <p className="mt-2 text-body-md text-ink-muted">
+          This screen is scheduled for the next UI chunk.
+        </p>
+      </div>
+    </AppShell>
+  );
+}
 
 export function App() {
-  const [health, setHealth] = useState(null);
-  const [error, setError] = useState(null);
-
-  useEffect(() => {
-    fetch('/health')
-      .then((res) => {
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        return res.json();
-      })
-      .then(setHealth)
-      .catch((err) => setError(err.message));
-  }, []);
-
   return (
-    <main style={{ fontFamily: 'system-ui, sans-serif', padding: '2rem', maxWidth: '40rem' }}>
-      <h1>Grievance Desk</h1>
-      <p>Server bootstrap ready. Full UI arrives in M8.</p>
-      {error && <p role="alert">Health check failed: {error}</p>}
-      {health && (
-        <pre data-testid="health-status">{JSON.stringify(health, null, 2)}</pre>
-      )}
-    </main>
+    <AuthProvider>
+      <BrowserRouter>
+        <Routes>
+          <Route path="/" element={<HomeRedirect />} />
+          <Route path="/sign-in" element={<SignInPage />} />
+
+          <Route
+            path="/grievances"
+            element={
+              <ProtectedRoute roles={['contractor']}>
+                <ContractorListPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/grievances/new"
+            element={
+              <ProtectedRoute roles={['contractor']}>
+                <RaiseWizardPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/grievances/:id"
+            element={
+              <ProtectedRoute roles={['contractor']}>
+                <ContractorDetailPage />
+              </ProtectedRoute>
+            }
+          />
+
+          <Route
+            path="/queue"
+            element={
+              <ProtectedRoute roles={['officer', 'admin']}>
+                <ComingInNextChunk title="Officer queue" />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/notifications"
+            element={
+              <ProtectedRoute>
+                <ComingInNextChunk title="Notifications" />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/dashboard"
+            element={
+              <ProtectedRoute roles={['officer', 'admin']}>
+                <ComingInNextChunk title="Dashboard" />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/admin/routing"
+            element={
+              <ProtectedRoute roles={['admin']}>
+                <ComingInNextChunk title="Admin settings" />
+              </ProtectedRoute>
+            }
+          />
+
+          <Route path="*" element={<HomeRedirect />} />
+        </Routes>
+      </BrowserRouter>
+    </AuthProvider>
   );
 }

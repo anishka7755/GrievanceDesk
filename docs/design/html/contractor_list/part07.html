@@ -1,0 +1,76 @@
+<!-- contractor_list (original folder users_and_packages) part 7 of 7; inside: body/ -->
+<div class="fixed inset-0 z-50 bg-inverse-surface/40 backdrop-blur-xs hidden items-center justify-center p-4" id="email-preview-modal">
+<div class="bg-[#fffdf8] border border-[#e5dcc6] rounded-2xl shadow-2xl max-w-sm w-full p-4 flex flex-col gap-3">
+<div class="flex items-start justify-between border-b border-[#e5dcc6] pb-2.5">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-[22px]">forward_to_inbox</span>
+<div class="flex flex-col">
+<span class="font-serif-heading text-headline-sm text-on-surface font-semibold leading-tight">Official Notice Dispatch</span>
+<span class="font-label-sm text-[10px] text-on-surface-variant">Dispute Docket Notification Record</span>
+</div>
+</div>
+<button class="text-on-surface-variant hover:text-on-surface p-1" onclick="closeEmailModal()" type="button">
+<span class="material-symbols-outlined text-[20px]">close</span>
+</button>
+</div>
+<div class="flex flex-col gap-1.5 bg-surface-container-low border border-[#e5dcc6]/60 p-2.5 rounded-lg text-body-sm text-[12px]">
+<div><strong class="text-on-surface">Subject:</strong> <span class="text-on-surface-variant" id="modal-subject"></span></div>
+<div><strong class="text-on-surface">From:</strong> <span class="text-on-surface-variant" id="modal-sender"></span></div>
+<div><strong class="text-on-surface">To:</strong> <span class="text-on-surface-variant">liaison@sharmainfra.co.in</span></div>
+</div>
+<div class="p-3 bg-[#fbf8f1] border border-[#e5dcc6] rounded-lg min-h-[90px] text-body-sm text-[13px] text-on-surface leading-relaxed" id="modal-body">
+</div>
+<div class="flex items-center justify-between pt-1">
+<span class="font-label-sm text-[10px] text-on-surface-variant flex items-center gap-1">
+<span class="material-symbols-outlined text-[13px]">verified</span>
+<span>Digitally signed gazette notice</span>
+</span>
+<button class="px-3 py-1.5 rounded-lg bg-primary text-on-primary font-label-md text-label-md font-semibold" onclick="closeEmailModal()" type="button">
+        Dismiss
+      </button>
+</div>
+</div>
+</div>
+<div class="fixed inset-0 z-50 bg-inverse-surface/40 backdrop-blur-xs hidden items-center justify-center p-4" id="raise-modal">
+<div class="bg-[#fffdf8] border border-[#e5dcc6] rounded-2xl shadow-2xl max-w-sm w-full p-4 flex flex-col gap-3">
+<div class="flex items-center justify-between border-b border-[#e5dcc6] pb-2">
+<div class="flex items-center gap-2">
+<div class="w-8 h-8 rounded-full bg-primary-container text-on-primary flex items-center justify-center">
+<span class="material-symbols-outlined text-[18px]">post_add</span>
+</div>
+<span class="font-serif-heading text-headline-sm font-semibold text-on-surface">Raise New Grievance</span>
+</div>
+<button class="text-on-surface-variant hover:text-on-surface" onclick="closeRaiseModal()" type="button">
+<span class="material-symbols-outlined text-[20px]">close</span>
+</button>
+</div>
+<div class="flex flex-col gap-2.5 font-body-sm text-body-sm">
+<div class="p-2.5 rounded-lg bg-surface-container-low text-[12px] text-on-surface-variant border border-[#e5dcc6]/60">Grievance filing for <strong>Sharma Infra (Package 2)</strong>, Northern Link Road Project. Deadlines calculate from 6:00 pm cutoff.</div>
+<div class="flex flex-col gap-1">
+<label class="font-label-sm text-[11px] font-bold uppercase tracking-wider text-on-surface">Dispute Category</label>
+<select class="w-full h-9 px-2 rounded-lg bg-surface-container-low border border-[#e5dcc6] text-on-surface text-body-sm">
+<option>Right of Way &amp; Land Handover</option>
+<option>Design &amp; Engineering GFC</option>
+<option>Financial &amp; Interim Payment Certificate</option>
+<option>Quality Control &amp; RFI Inspection</option>
+</select>
+</div>
+<div class="flex flex-col gap-1">
+<label class="font-label-sm text-[11px] font-bold uppercase tracking-wider text-on-surface">Claim Amount (₹ INR if applicable)</label>
+<input class="w-full h-9 px-2.5 rounded-lg bg-surface-container-low border border-[#e5dcc6] text-on-surface text-body-sm" placeholder="e.g. 15,00,000" type="text"/>
+</div>
+<div class="flex flex-col gap-1">
+<label class="font-label-sm text-[11px] font-bold uppercase tracking-wider text-on-surface">Subject Summary</label>
+<input class="w-full h-9 px-2.5 rounded-lg bg-surface-container-low border border-[#e5dcc6] text-on-surface text-body-sm" placeholder="Concise summary of site issue..." type="text"/>
+</div>
+</div>
+<div class="flex items-center gap-2 pt-2">
+<button class="flex-1 h-9 rounded-lg bg-surface-container text-on-surface font-label-md text-label-md" onclick="closeRaiseModal()" type="button">Cancel</button>
+<button class="flex-1 h-9 rounded-lg bg-primary text-on-primary font-label-md text-label-md font-semibold" onclick="submitRaiseForm()" type="button">Submit Docket</button>
+</div>
+</div>
+</div>
+<div class="fixed top-20 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-inverse-surface text-inverse-on-surface font-label-md text-label-md shadow-lg flex items-center gap-2 opacity-0 pointer-events-none transition-all duration-300 max-w-[90vw] text-center" id="toast">
+<span class="material-symbols-outlined text-[17px] text-primary-fixed shrink-0">task_alt</span>
+<span class="truncate" id="toast-text">Update recorded</span>
+</div>

@@ -1,0 +1,25 @@
+<!-- contractor_list (original folder users_and_packages) part 3 of 7; inside: body/main.flex-1.flex/div.flex.flex-col/div.flex.flex-col -->
+<article class="docket-item bg-[#fffdf8] border-2 border-primary/30 rounded-xl shadow-xs relative overflow-hidden flex flex-col gap-2 p-3 transition-all" data-category="land" data-status="awaiting-reply" style="display: flex;"><div class="absolute left-0 top-0 bottom-0 w-1.5 bg-amber-600"></div><div class="flex items-start justify-between gap-1.5 pl-1.5"><div class="flex flex-wrap items-center gap-1.5"><span class="font-serif-heading font-bold text-[16px] text-primary tracking-tight">GRV-2026-0009</span><span class="inline-flex items-center gap-1 px-1.5 py-0.2 rounded-full bg-amber-100 text-amber-900 font-label-sm text-[10px] font-bold"><span class="w-1.5 h-1.5 rounded-full bg-amber-600"></span><span>Awaiting contractor</span></span><span class="px-1.5 py-0.2 rounded bg-surface-container text-on-surface-variant font-label-sm text-[9.5px]">Clock paused</span></div><span class="font-label-sm text-[10.5px] text-on-surface-variant shrink-0">3d ago</span></div><div class="flex flex-col gap-0.5 pl-1.5"><div class="text-[10px] text-on-surface-variant uppercase tracking-wider font-bold">Land or site hindrance · Ch 22+300</div><h2 class="font-serif-heading text-[15px] font-bold text-on-surface leading-snug">Land handover pending at 22+300</h2><p class="font-body-sm text-[12px] text-on-surface-variant leading-snug line-clamp-2">Agricultural boundary fence encumbering roadbed. Survey report requested. Awaiting contractor clarification on bypass plan.</p></div><div class="bg-surface-container-low border border-[#e5dcc6] rounded-lg p-2 flex items-center justify-between gap-2 pl-2.5"><div class="flex items-center gap-1.5 min-w-0"><span class="material-symbols-outlined text-[17px] text-amber-700 shrink-0">priority_high</span><span class="font-body-sm text-[11px] text-on-surface truncate"><strong>NEXT:</strong> Submit bypass plan response to resume clock</span></div><button class="h-12 px-4 rounded-lg bg-primary hover:bg-primary-container text-on-primary font-label-md text-label-md font-bold shadow-xs transition-all active:scale-[0.98] shrink-0 flex items-center gap-1.5" onclick="triggerToast('Opening response form for GRV-2026-0009...')" type="button"><span>Reply</span><span class="material-symbols-outlined text-[15px]">arrow_forward</span></button></div></article>
+<div class="mt-2 bg-[#fffdf8] border border-[#e5dcc6] rounded-xl shadow-xs p-2 flex flex-col gap-1.5">
+<div class="flex items-center gap-1.5">
+<div class="relative flex-1">
+<span class="material-symbols-outlined absolute left-2 top-1/2 -translate-y-1/2 text-outline text-[15px] pointer-events-none">search</span>
+<input class="w-full pl-7 pr-2 rounded-lg bg-surface-container-low border border-[#e5dcc6] text-on-surface text-[11.5px] placeholder:text-outline font-body-sm focus:outline-none focus:bg-[#fffdf8] focus:border-primary transition-all h-8" id="search-input" oninput="applyFilters()" placeholder="Search docket or topic..." type="text"/>
+</div>
+<div class="relative shrink-0 w-32">
+<select class="w-full pl-2 pr-5 rounded-lg bg-surface-container-low border border-[#e5dcc6] text-on-surface font-label-sm text-[10.5px] font-semibold appearance-none focus:outline-none focus:border-primary cursor-pointer truncate h-8" id="category-filter" onchange="applyFilters()">
+<option value="all">All Categories</option>
+<option value="land">Right of Way</option>
+<option value="engineering">Drawings/GFC</option>
+<option value="billing">Billing/IPC</option>
+<option value="inspection">Inspection</option>
+<option value="utility">Utility</option>
+</select>
+<span class="material-symbols-outlined absolute right-1 top-1/2 -translate-y-1/2 pointer-events-none text-on-surface-variant text-[14px]">arrow_drop_down</span>
+</div>
+</div>
+<div class="flex items-center justify-between text-[10.5px] text-on-surface-variant px-0.5">
+<span>Filter active: <strong class="text-primary font-bold" id="active-filter-label">Needs your reply</strong></span>
+<span>Showing <strong class="text-primary font-bold" id="docket-counter">1</strong> item</span>
+</div>
+</div>

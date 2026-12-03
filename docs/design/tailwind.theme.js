@@ -1,5 +1,7 @@
-// Tailwind theme for Grievance Desk (reverse-read from the final design CSS; default Tailwind palettes stay as they are).
-// Use with Tailwind v3 in client/tailwind.config.js:  theme: { extend: require('../docs/design/tailwind.theme.js') }
+// Tailwind v3 theme for Grievance Desk, read back from the design's compiled CSS.
+// Colour conflicts between screens are resolved in DESIGN_RULES.md (the majority value is used here).
+// client/tailwind.config.js:  theme: { extend: require('../docs/design/tailwind.theme.js') }
+// Note: the design uses the classes font-headline and font-body, and spacing names like px-space-md, gap-gutter, px-margin.
 module.exports = {
   colors: {
   "background": "#fcf9f2",
@@ -119,6 +121,14 @@ module.exports = {
     }
   ]
 },
-  fontFamily: { serif: ['Newsreader', 'Georgia', 'serif'], sans: ['"Source Sans 3"', '"Segoe UI"', 'system-ui', 'sans-serif'] },
-  borderRadius: { DEFAULT: '0.25rem', md: '0.375rem', lg: '0.5rem', xl: '0.75rem', full: '9999px' },
+  spacing: {
+  "space-xs": ".25rem",
+  "space-sm": ".5rem",
+  "space-md": "1rem",
+  "space-lg": "1.5rem",
+  "space-xl": "2.5rem",
+  "gutter": "1.5rem",
+  "margin": "2rem"
+},
+  fontFamily: { headline: ['Newsreader', 'Georgia', 'serif'], body: ['"Source Sans 3"', '"Segoe UI"', 'system-ui', 'sans-serif'] },
 };

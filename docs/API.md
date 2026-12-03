@@ -7,6 +7,6 @@ Public thread: GET and POST /grievances/:id/messages and /attachments; GET /atta
 Internal (staff only): GET and POST /grievances/:id/internal-notes and /internal-attachments; GET /internal-attachments/:id (404 for contractors)
 History: GET /grievances/:id/history.
 Notifications: GET /notifications (`?unreadOnly=true&limit=50` -> `{notifications, unreadCount}` scoped to signed-in user); POST /notifications/read (`{ids?}` -> `{updated, readAt}`)
-Dashboard: GET /dashboard (admin, L2, L3)
-Admin: CRUD /admin/users, /admin/packages, /admin/routing, /admin/holidays; GET and PUT /admin/clock (only when DEV_MODE=true)
+Dashboard: GET /dashboard (admin, L2, L3 -> live summary, byLevel, byCategory, ageing, oldestGrievance, officerPerformance, openGrievances)
+Admin: GET/PUT /admin/routing; GET/POST/DELETE /admin/holidays; GET/POST/PATCH /admin/users; GET/POST /admin/packages; GET/PUT /admin/clock (`recentEvents` newest first) and POST /admin/clock/reset-sample-data (only when DEV_MODE=true)
 Contractor responses use allow-list serializers; staff responses are separate.

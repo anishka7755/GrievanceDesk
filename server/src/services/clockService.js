@@ -179,3 +179,81 @@ export async function updateTestClock(pool, { actorId, clockAt, jumpDays, jumpHo
     client.release();
   }
 }
+
+/**
+ * List recent audit events newest first by real recorded time.
+ * @param {import('pg').Pool} pool
+ * @param {number} [limit]
+ */
+export async function listClockEvents(pool, limit = 25) {
+  const { rows } = await pool.query(
+    `SELECT a.id, a.action, a.entity, a.entity_id, a.old, a.new,
+            a.clock_at, a.recorded_at, u.name AS actor_name
+     FROM audit_log a
+     LEFT JOIN users u ON u.id = a.actor_id
+     ORDER BY a.recorded_at DESC, a.id DESC
+     LIMIT $1`,
+    [limit]
+  );
+
+  return rows.map((r) => ({
+    id: r.id,
+    action: r.action,
+    entity: r.entity,
+    entityId: r.entity_id,
+    actorName: r.actor_name || 'System',
+    old: r.old,
+    new: r.new,
+    clockAt: toIstDateTime(r.clock_at).toISO(),
+    recordedAt: toIstDateTime(r.recorded_at).toISO()
+  }));
+}
+
+/**
+ * Reset test clock to real time and clear transactional grievance data (DEV_MODE admin only).
+ * @param {import('pg').Pool} pool
+ * @param {{ actorId: number }} params
+ */
+export async function resetSampleData(pool, { actorId }) {
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+
+    const { rows: updatedRows } = await client.query(
+      `UPDATE app_clock
+       SET offset_seconds = 0
+       WHERE id = 1
+       RETURNING offset_seconds,
+                 (clock_timestamp() + (offset_seconds * interval '1 second')) AS clock_at`
+    );
+    const clockAt = toIstDateTime(updatedRows[0].clock_at).toISO();
+
+    await client.query('DELETE FROM outbox');
+    await client.query('DELETE FROM escalations');
+    await client.query('DELETE FROM assignments');
+    await client.query('DELETE FROM internal_attachments');
+    await client.query('DELETE FROM internal_notes');
+    await client.query('DELETE FROM attachments');
+    await client.query('DELETE FROM messages');
+    await client.query('DELETE FROM grievances');
+
+    await client.query(
+      `INSERT INTO audit_log (actor_id, action, entity, entity_id, old, new, clock_at, visibility)
+       VALUES ($1, 'admin.reset_sample_data', 'app_clock', '1', NULL, $2, $3, 'staff')`,
+      [actorId, JSON.stringify({ offsetSeconds: 0, clockAt }), clockAt]
+    );
+
+    await client.query('COMMIT');
+    return {
+      clockAt,
+      offsetSeconds: 0,
+      isTestClock: true,
+      reset: true
+    };
+  } catch (err) {
+    await client.query('ROLLBACK');
+    throw err;
+  } finally {
+    client.release();
+  }
+}

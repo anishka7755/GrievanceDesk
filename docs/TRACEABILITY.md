@@ -10,7 +10,7 @@ Every line is PLANNED. Status stays "not proven" until the test runs and passes.
 | U2 | Contractor sees only own company's grievances | M6 | Proven in `m6.security-audit.test.js` (other company gets 404 across all endpoints) |
 | U3 | L1 acknowledges, asks contractor, adds internal notes, resolves with written reply | M3, M4, M6 | Proven in `m3.auth-grievance.test.js`, `m4.deadlines-pause-window.test.js`, and `m6.security-audit.test.js` (internal notes) |
 | U4 | L2 and L3 receive escalated grievances | M5 | Proven in `m5.escalation-clock.test.js` (L1 -> L2 -> L3 escalation + assignments) |
-| U5 | Admin manages users, packages, routing, holidays | M8 | Admin route tests (role matrix) |
+| U5 | Admin manages users, packages, routing, holidays | M8 | Proven in `m8c.dashboard-admin.test.js` (`/admin/holidays`, `/admin/users`, `/admin/packages`) and `m3.auth-grievance.test.js` (`/admin/routing`); UI built in M8c (browser E2E pending) |
 | U6 | Seven categories | M2 | Proven in `server/test/m2.calendar.test.js` (7 categories x all packages) |
 | U7 | Status flow Submitted -> Acknowledged -> Under review <-> Awaiting contractor -> Resolved -> Closed or Reopened | M3 | Proven in `m3.auth-grievance.test.js` (full `status x action x role` matrix, 409/403/404) |
 | U8 | Contractor accepts = Closed | M4 | Proven in `m4.deadlines-pause-window.test.js` (`accept` sets `Closed` + `closed_at`) |
@@ -21,7 +21,7 @@ Every line is PLANNED. Status stays "not proven" until the test runs and passes.
 | ID | PDF requirement | Chunk | Test / evidence |
 |---|---|---|---|
 | R1a | Routing table category + package -> officer per level | M3 | Proven in `m3.auth-grievance.test.js` (route resolution + missing route 409) |
-| R1b | Admin can edit it | M3, M8 | M3 `PUT /admin/routing/:id` proven in `m3.auth-grievance.test.js`; M8 UI pending |
+| R1b | Admin can edit it | M3, M8 | Proven in `m3.auth-grievance.test.js` (`PUT /admin/routing/:id`); `AdminRoutingPage` built in M8c (browser E2E pending) |
 | R1c | Change applies only to new; existing keep officer | M3 | Proven in `m3.auth-grievance.test.js` (old keeps copied officer, new gets updated officer) |
 | R2a | L1 acknowledge in 2, resolve in 7 | M2, M4 | Proven in `m2.calendar.test.js` and `m4.deadlines-pause-window.test.js` (DB persistence) |
 | R2b | L2 and L3 5 working days each | M2, M5 | Proven in `m2.calendar.test.js` and `m5.escalation-clock.test.js` (L2/L3 5-day escalation deadlines) |
@@ -36,7 +36,7 @@ Every line is PLANNED. Status stays "not proven" until the test runs and passes.
 | R4c | Happens with nobody online | M5 | Proven in `m5.escalation-clock.test.js` (`runWorkerTick` with no HTTP request) |
 | R4d | Survives server restart | M5 | Proven in `m5.escalation-clock.test.js` (restart tick does not duplicate) |
 | R4e | Never twice, even with two servers | M5 | Proven in `m5.escalation-clock.test.js` (two concurrent `runWorkerTick` calls -> 1 escalation) |
-| R5a | Dev mode admin screen sets server time | M5, M8 | M5 `GET`/`PUT /admin/clock` (`DEV_MODE=false` -> 404) proven in `m5.escalation-clock.test.js`; M8 UI pending |
+| R5a | Dev mode admin screen sets server time | M5, M8 | Proven in `m5.escalation-clock.test.js` & `m8c.dashboard-admin.test.js`; `AdminClockPage` built in M8c (browser E2E pending) |
 | R5b | All deadlines and escalations use this clock | M2 | Proven in `m2.calendar.test.js` (`readClockNow` + `no-now()` guard) and `eslint.config.js` |
 | R5c | Panel can jump a week and watch escalation | M8 | Quick-jump buttons; scenario test |
 
@@ -54,10 +54,10 @@ Every line is PLANNED. Status stays "not proven" until the test runs and passes.
 | R7b | Let them link instead | M7 | Proven in `m7.duplicates-outbox.test.js` (`POST /grievances/:id/link-note` + `confirmDuplicates` requires `duplicateReason`) |
 | R8a | Every status change and escalation writes outbox (email + in-app) | M7 | Proven in `m7.duplicates-outbox.test.js` (every transition + auto-close) and `m5.escalation-clock.test.js` (escalations) |
 | R8b | Notifications screen | M8b | `GET /notifications` & `POST /notifications/read` proven in `m7.duplicates-outbox.test.js` & `m8b.api-support.test.js`; `NotificationsPage` built in `client/` (browser E2E pending) |
-| R9a | Open by level and category | M8 | Fixture numbers match |
-| R9b | Ageing buckets 0-7, 8-15, 16-30, 30+ working days | M8 | Boundary fixtures (7/8, 15/16, 30/31) |
-| R9c | Breach rate per officer | M8 | Definition in file 01; fixture |
-| R9d | Average resolution in working days | M8 | Fixture with pause |
+| R9a | Open by level and category | M8 | Proven in `m8c.dashboard-admin.test.js` (`GET /dashboard` live counts); `DashboardPage` built in M8c |
+| R9b | Ageing buckets 0-7, 8-15, 16-30, 30+ working days | M8 | Computed via `countWorkingDaysBetween` in `dashboardService.js`; `DashboardPage` built in M8c |
+| R9c | Breach rate per officer | M8 | Computed for every active officer in `dashboardService.js`; `DashboardPage` built in M8c |
+| R9d | Average resolution in working days | M8 | Computed from resolved grievances in `dashboardService.js`; `DashboardPage` built in M8c |
 | R10a | Audit: who, what, old, new, when for every change | M6 | Proven in `m6.security-audit.test.js` (audit rows, rollback atomicity, role + trigger immutability) |
 | R10b | Tests for calculator and escalation | M2, M5 | Proven in `m2.calendar.test.js` and `m5.escalation-clock.test.js` |
 

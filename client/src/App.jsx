@@ -2,8 +2,13 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AppShell } from './components/AppShell.jsx';
 import { LoadingState, NotFoundState, SessionExpiredState } from './components/States.jsx';
 import { AuthProvider, useAuth } from './context/AuthContext.jsx';
+import { AdminClockPage } from './pages/AdminClockPage.jsx';
+import { AdminHolidaysPage } from './pages/AdminHolidaysPage.jsx';
+import { AdminRoutingPage } from './pages/AdminRoutingPage.jsx';
+import { AdminUsersPage } from './pages/AdminUsersPage.jsx';
 import { ContractorDetailPage } from './pages/ContractorDetailPage.jsx';
 import { ContractorListPage } from './pages/ContractorListPage.jsx';
+import { DashboardPage } from './pages/DashboardPage.jsx';
 import { NotificationsPage } from './pages/NotificationsPage.jsx';
 import { OfficerDetailPage } from './pages/OfficerDetailPage.jsx';
 import { OfficerQueuePage } from './pages/OfficerQueuePage.jsx';
@@ -50,16 +55,18 @@ function ProtectedRoute({ roles, children }) {
   return children;
 }
 
-function ComingInNextChunk({ title }) {
+function DashboardProtectedRoute({ children }) {
+  const { user } = useAuth();
   return (
-    <AppShell>
-      <div className="rounded-lg border border-line bg-sheet p-6">
-        <h1 className="font-headline text-headline-md text-ink">{title}</h1>
-        <p className="mt-2 text-body-md text-ink-muted">
-          This screen is scheduled for the next UI chunk.
-        </p>
-      </div>
-    </AppShell>
+    <ProtectedRoute roles={['officer', 'admin']}>
+      {user && user.role === 'officer' && user.officerLevel !== 2 && user.officerLevel !== 3 ? (
+        <AppShell>
+          <NotFoundState backTo="/queue" backLabel="Return to queue" />
+        </AppShell>
+      ) : (
+        children
+      )}
+    </ProtectedRoute>
   );
 }
 
@@ -131,16 +138,40 @@ export function App() {
           <Route
             path="/dashboard"
             element={
-              <ProtectedRoute roles={['officer', 'admin']}>
-                <ComingInNextChunk title="Dashboard" />
-              </ProtectedRoute>
+              <DashboardProtectedRoute>
+                <DashboardPage />
+              </DashboardProtectedRoute>
             }
           />
           <Route
             path="/admin/routing"
             element={
               <ProtectedRoute roles={['admin']}>
-                <ComingInNextChunk title="Admin settings" />
+                <AdminRoutingPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/admin/holidays"
+            element={
+              <ProtectedRoute roles={['admin']}>
+                <AdminHolidaysPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/admin/users"
+            element={
+              <ProtectedRoute roles={['admin']}>
+                <AdminUsersPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/admin/clock"
+            element={
+              <ProtectedRoute roles={['admin']}>
+                <AdminClockPage />
               </ProtectedRoute>
             }
           />

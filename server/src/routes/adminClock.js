@@ -1,7 +1,12 @@
 import express from 'express';
 import { z } from 'zod';
 import { requireAuth, requireRole } from '../middleware/auth.js';
-import { getClockState, updateTestClock } from '../services/clockService.js';
+import {
+  getClockState,
+  listClockEvents,
+  resetSampleData,
+  updateTestClock
+} from '../services/clockService.js';
 import { AppError } from '../services/errors.js';
 
 const updateClockSchema = z
@@ -29,8 +34,20 @@ export function createAdminClockRouter({ pool }) {
 
   router.get('/admin/clock', requireAuth, requireRole('admin'), async (_req, res, next) => {
     try {
-      const state = await getClockState(pool);
-      res.status(200).json(state);
+      const [state, recentEvents] = await Promise.all([
+        getClockState(pool),
+        listClockEvents(pool, 25)
+      ]);
+      res.status(200).json({ ...state, recentEvents });
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  router.post('/admin/clock/reset-sample-data', requireAuth, requireRole('admin'), async (req, res, next) => {
+    try {
+      const result = await resetSampleData(pool, { actorId: req.user.id });
+      res.status(200).json(result);
     } catch (err) {
       next(err);
     }

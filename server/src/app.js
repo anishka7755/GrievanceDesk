@@ -12,9 +12,11 @@ import {
   createLoginRateLimiter,
   requireSameOrigin
 } from './middleware/auth.js';
+import { createAdminRouter } from './routes/admin.js';
 import { createAdminClockRouter } from './routes/adminClock.js';
 import { createAdminRoutingRouter } from './routes/adminRouting.js';
 import { createAuthRouter } from './routes/auth.js';
+import { createDashboardRouter } from './routes/dashboard.js';
 import { createGrievancesRouter } from './routes/grievances.js';
 import { createMetaRouter } from './routes/meta.js';
 import { createNotificationsRouter } from './routes/notifications.js';
@@ -57,6 +59,8 @@ export function createApp(options = {}) {
   app.use(createGrievancesRouter({ pool }));
   app.use(createNotificationsRouter({ pool }));
   app.use(createThreadRouter({ pool, uploadOptions: options.uploadOptions }));
+  app.use(createDashboardRouter({ pool }));
+  app.use(createAdminRouter({ pool }));
   app.use(createAdminRoutingRouter({ pool }));
   if (devMode) {
     app.use(createAdminClockRouter({ pool }));

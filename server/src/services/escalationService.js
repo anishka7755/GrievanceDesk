@@ -1,4 +1,5 @@
 import { computeEscalationDeadline, isOverdue } from '../domain/sla.js';
+import { getNextEscalationLevel } from '../domain/variant/index.js';
 import { loadHolidays, loadSlaPolicy, readClockNow } from './clockService.js';
 import { insertOutboxPair } from './notificationService.js';
 
@@ -53,7 +54,7 @@ export async function escalateIfDue(pool, grievanceId) {
     }
 
     const fromLevel = row.level;
-    const toLevel = fromLevel < 3 ? fromLevel + 1 : null;
+    const toLevel = getNextEscalationLevel({ currentLevel: fromLevel });
     const clockIso = clockAt.toISO();
 
     const { rows: escRows } = await client.query(

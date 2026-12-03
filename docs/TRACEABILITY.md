@@ -65,7 +65,7 @@ Every line is PLANNED. Status stays "not proven" until the test runs and passes.
 Acknowledgement PDF with number (1), Excel register export (2, no internal data, formula-injection safe), satisfaction rating (3). Plan: not built.
 
 ## Variants (organiser assigns)
-V-A over 25 lakh starts at L2 (M9, test at 25,00,000 and 25,00,001). V-B working hours (M9, large). V-C one reopen, second to L3 3 days (M9). V-D leave and alternate, both names in history (M9). Only the assigned one is built.
+V-A over 25 lakh starts at L2 (M9, proven in `server/test/m9.variant-a.test.js` at 25,00,000 vs 25,00,001, L1 skipped in assignments, L2->L3->Breached escalation). V-B working hours (M9, large). V-C one reopen, second to L3 3 days (M9). V-D leave and alternate, both names in history (M9). Only the assigned one is built.
 
 ## Panel scenario (PDF)
 | ID | Step | Chunk | Test |

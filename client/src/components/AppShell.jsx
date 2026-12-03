@@ -36,24 +36,8 @@ function getNavItems(user) {
 export function AppShell({ children, stickyBottomBar = null }) {
   const { user, meta, signOut } = useAuth();
   const [drawerOpen, setDrawerOpen] = useState(false);
-  const [largerText, setLargerText] = useState(() => {
-    try {
-      return window.localStorage.getItem('gd_larger_text') === 'true';
-    } catch {
-      return false;
-    }
-  });
   const navigate = useNavigate();
   const navItems = getNavItems(user);
-
-  useEffect(() => {
-    document.documentElement.classList.toggle('larger-text', largerText);
-    try {
-      window.localStorage.setItem('gd_larger_text', String(largerText));
-    } catch {
-      // Ignore storage failures
-    }
-  }, [largerText]);
 
   useEffect(() => {
     if (!drawerOpen) return undefined;
@@ -126,18 +110,6 @@ export function AppShell({ children, stickyBottomBar = null }) {
           </nav>
 
           <div className="hidden items-center gap-2 md:flex">
-            <button
-              type="button"
-              onClick={() => setLargerText((v) => !v)}
-              aria-pressed={largerText}
-              className={`inline-flex min-h-11 items-center rounded-md border px-3 py-2 text-label-md transition ${
-                largerText
-                  ? 'border-primary bg-primary-light text-primary'
-                  : 'border-line bg-surface-container-low text-ink-muted hover:bg-surface-container hover:text-ink'
-              }`}
-            >
-              Larger text
-            </button>
             {user && (
               <div className="flex items-center gap-2 pl-2">
                 <span className="max-w-40 truncate text-body-sm text-ink-muted">
@@ -224,19 +196,6 @@ export function AppShell({ children, stickyBottomBar = null }) {
           </nav>
 
           <div className="space-y-2 border-t border-line pt-3">
-            <button
-              type="button"
-              onClick={() => setLargerText((v) => !v)}
-              aria-pressed={largerText}
-              className={`flex min-h-11 w-full items-center justify-between rounded-md border px-3 py-2 text-label-lg ${
-                largerText
-                  ? 'border-primary bg-primary-light text-primary'
-                  : 'border-line bg-surface-container-low text-ink hover:bg-surface-container'
-              }`}
-            >
-              <span>Larger text</span>
-              <span className="text-label-sm">{largerText ? 'On' : 'Off'}</span>
-            </button>
             {user && (
               <button
                 type="button"

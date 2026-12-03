@@ -53,7 +53,7 @@ Every line is PLANNED. Status stays "not proven" until the test runs and passes.
 | R7a | Same contractor, package, category, similar subject within 30 days shows earlier one | M7 | Proven in `m7.duplicates-outbox.test.js` (`pg_trgm` >= 0.4, day 30 vs 31, company/package/category isolation) |
 | R7b | Let them link instead | M7 | Proven in `m7.duplicates-outbox.test.js` (`POST /grievances/:id/link-note` + `confirmDuplicates` requires `duplicateReason`) |
 | R8a | Every status change and escalation writes outbox (email + in-app) | M7 | Proven in `m7.duplicates-outbox.test.js` (every transition + auto-close) and `m5.escalation-clock.test.js` (escalations) |
-| R8b | Notifications screen | M8 | UI test |
+| R8b | Notifications screen | M8b | `GET /notifications` & `POST /notifications/read` proven in `m7.duplicates-outbox.test.js` & `m8b.api-support.test.js`; `NotificationsPage` built in `client/` (browser E2E pending) |
 | R9a | Open by level and category | M8 | Fixture numbers match |
 | R9b | Ageing buckets 0-7, 8-15, 16-30, 30+ working days | M8 | Boundary fixtures (7/8, 15/16, 30/31) |
 | R9c | Breach rate per officer | M8 | Definition in file 01; fixture |

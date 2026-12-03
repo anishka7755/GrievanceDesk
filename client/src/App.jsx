@@ -4,6 +4,9 @@ import { LoadingState, NotFoundState, SessionExpiredState } from './components/S
 import { AuthProvider, useAuth } from './context/AuthContext.jsx';
 import { ContractorDetailPage } from './pages/ContractorDetailPage.jsx';
 import { ContractorListPage } from './pages/ContractorListPage.jsx';
+import { NotificationsPage } from './pages/NotificationsPage.jsx';
+import { OfficerDetailPage } from './pages/OfficerDetailPage.jsx';
+import { OfficerQueuePage } from './pages/OfficerQueuePage.jsx';
 import { RaiseWizardPage } from './pages/RaiseWizardPage.jsx';
 import { SignInPage } from './pages/SignInPage.jsx';
 
@@ -111,7 +114,23 @@ export function App() {
             path="/queue"
             element={
               <ProtectedRoute roles={['officer', 'admin']}>
-                <ComingInNextChunk title="Officer queue" />
+                <OfficerQueuePage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/all"
+            element={
+              <ProtectedRoute roles={['officer', 'admin']}>
+                <OfficerQueuePage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/queue/:id"
+            element={
+              <ProtectedRoute roles={['officer', 'admin']}>
+                <OfficerDetailPage />
               </ProtectedRoute>
             }
           />
@@ -119,7 +138,7 @@ export function App() {
             path="/notifications"
             element={
               <ProtectedRoute>
-                <ComingInNextChunk title="Notifications" />
+                <NotificationsPage />
               </ProtectedRoute>
             }
           />

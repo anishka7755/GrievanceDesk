@@ -354,6 +354,34 @@ async function buildPausedIntervals(pool, grievanceId) {
   return intervals;
 }
 
+function computeStaffActability(row, actor, clockAt) {
+  if (actor.role === 'contractor') {
+    return {};
+  }
+  if (row.status === 'Closed') {
+    return { canAct: false, cantActReason: 'This grievance is closed.' };
+  }
+  if (row.status === 'Resolved') {
+    return { canAct: false, cantActReason: 'Awaiting contractor acceptance or dispute.' };
+  }
+  if (row.status === 'Awaiting contractor') {
+    return { canAct: false, cantActReason: 'Awaiting contractor reply.' };
+  }
+  if (findMissedDeadline(row, clockAt).missed) {
+    return {
+      canAct: false,
+      cantActReason: 'Deadline passed; pending escalation.'
+    };
+  }
+  if (getCurrentOfficerId(row) !== actor.id) {
+    const holder = row.current_officer_name
+      ? `${row.current_officer_name} (Level ${row.level})`
+      : `Level ${row.level} officer`;
+    return { canAct: false, cantActReason: `Moved to ${holder}.` };
+  }
+  return { canAct: true, cantActReason: null };
+}
+
 function enrichRowSummary(row, actor, clockAt, holidays) {
   const base = serializeForActor(row, actor);
   const timeSummary = computeTimeLeftSummary({
@@ -367,6 +395,7 @@ function enrichRowSummary(row, actor, clockAt, holidays) {
 
   return {
     ...base,
+    ...computeStaffActability(row, actor, clockAt),
     isOverdue: timeSummary.isOverdue,
     isPaused: row.paused_at != null,
     workingDaysLeft: timeSummary.workingDaysLeft,
@@ -435,7 +464,7 @@ export async function listGrievances(pool, { actor, filters = {} }) {
   const q = typeof filters.q === 'string' ? filters.q.trim().toLowerCase() : '';
   if (q) {
     filtered = filtered.filter((g) =>
-      [g.number, g.subject, g.description, g.reference, g.packageCode, g.packageName]
+      [g.number, g.subject, g.description, g.reference, g.packageCode, g.packageName, g.companyName]
         .filter(Boolean)
         .some((field) => String(field).toLowerCase().includes(q))
     );

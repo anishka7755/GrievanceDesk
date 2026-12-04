@@ -5,19 +5,16 @@ Contractor grievance redressal portal for road infrastructure projects, with wor
 ## How to run
 
 ### Option 1: Docker Compose (one-command start)
-1. Copy `.env.example` to `.env` (contains local dev-only sample values):
-   ```bash
-   cp .env.example .env
-   ```
-2. Build and start PostgreSQL 16, schema setup/seed, web server, and escalation worker:
-   ```bash
-   docker compose up --build
-   ```
-   To verify multi-worker concurrency (`FOR UPDATE SKIP LOCKED`):
-   ```bash
-   docker compose up --build --scale worker=2
-   ```
-3. Open `http://localhost:3000`.
+Start Docker Desktop. Open a terminal in the project folder containing `compose.yaml` and run:
+```bash
+docker compose up --build
+```
+Once startup finishes, open [http://localhost:3000/sign-in](http://localhost:3000/sign-in) and select a sample account.
+
+To verify multi-worker concurrency (`FOR UPDATE SKIP LOCKED`):
+```bash
+docker compose up --build --scale worker=2
+```
 
 ### Option 2: Local Node + PostgreSQL
 Requires Node 22+ and PostgreSQL 16+ running locally on port 5432 with `.env` configured.

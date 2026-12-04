@@ -33,6 +33,7 @@ const CLIENT_DIST = path.resolve(__dirname, '../../client/dist');
  */
 export function createApp(options = {}) {
   const app = express();
+  app.set('trust proxy', 1);
   const pool = options.pool || getAppPool();
   const devMode = options.devMode ?? loadEnv().DEV_MODE;
   const loginRateLimiter = options.loginRateLimiter || createLoginRateLimiter();

@@ -16,6 +16,19 @@ const SCHEMA_PATH = path.resolve(__dirname, '../../../docs/schema.sql');
 async function ensureDatabaseExists(env) {
   const targetConfig = getAdminConnectionConfig(env);
   const targetDb = targetConfig.database;
+
+  const probe = new pg.Client(targetConfig);
+  try {
+    await probe.connect();
+    await probe.end();
+    return;
+  } catch (err) {
+    try { await probe.end(); } catch { /* ignore */ }
+    if (err?.code !== '3D000') {
+      throw err;
+    }
+  }
+
   const client = new pg.Client(getAdminConnectionConfig(env, 'postgres'));
   await client.connect();
   try {

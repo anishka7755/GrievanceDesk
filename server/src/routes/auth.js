@@ -41,6 +41,7 @@ export function createAuthRouter({ pool, loginRateLimiter, devMode = false }) {
       res.cookie(SESSION_COOKIE_NAME, sessionId, {
         httpOnly: true,
         sameSite: 'lax',
+        secure: req.secure,
         path: '/',
         expires: expiresAt
       });
@@ -57,6 +58,7 @@ export function createAuthRouter({ pool, loginRateLimiter, devMode = false }) {
       res.clearCookie(SESSION_COOKIE_NAME, {
         httpOnly: true,
         sameSite: 'lax',
+        secure: req.secure,
         path: '/'
       });
       res.status(200).json({ ok: true });

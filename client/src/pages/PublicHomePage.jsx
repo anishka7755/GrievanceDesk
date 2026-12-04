@@ -30,7 +30,7 @@ export function PublicHomePage() {
               </span>
               <span className="hidden text-body-md text-on-surface-variant sm:inline">|</span>
               <span className="hidden truncate text-body-md font-semibold text-on-surface-variant sm:inline">
-                Northern Link Road Project
+                Infrastructure Grievance Portal
               </span>
             </div>
           </div>
@@ -59,8 +59,8 @@ export function PublicHomePage() {
                   Every grievance, tracked to closure
                 </h1>
                 <p className="max-w-2xl text-body-lg leading-relaxed text-on-surface-variant">
-                  A single transparent register for contractors and project engineers on the Northern
-                  Link Road Project. Strict working-day deadlines, automatic escalation, and a
+                  A single transparent register for contractors and project engineers across road and
+                  infrastructure projects. Strict working-day deadlines, automatic escalation, and a
                   protected history of every change.
                 </p>
                 <div className="flex items-center gap-space-md pt-space-sm">
@@ -125,7 +125,7 @@ export function PublicHomePage() {
                   </div>
 
                   <div className="flex flex-wrap items-center justify-between gap-2 border-t border-surface-container pt-2 text-label-sm text-on-surface-variant">
-                    <span>Northern Link Road Project • Package 2</span>
+                    <span>Sample Case • Package 2</span>
                     <span className="font-semibold text-primary">Sharma Infra</span>
                   </div>
                 </div>
@@ -471,7 +471,7 @@ export function PublicHomePage() {
                       Administrators
                     </h3>
                     <span className="mb-space-md block text-label-sm font-semibold uppercase tracking-wider text-tertiary">
-                      Northern Link Road Project
+                      Platform Governance
                     </span>
                     <ul className="space-y-3 text-body-sm text-on-surface-variant">
                       <li className="flex items-start gap-2">
@@ -512,7 +512,7 @@ export function PublicHomePage() {
                   Ready to access the grievance register?
                 </h2>
                 <p className="text-body-md text-on-primary/80">
-                  Northern Link Road Project dispute management portal.
+                  Multi-package road & infrastructure dispute management portal.
                 </p>
               </div>
               <Link
@@ -529,7 +529,7 @@ export function PublicHomePage() {
 
       <footer className="w-full border-t border-surface-container bg-surface-container-low py-space-xl">
         <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-space-md px-space-md text-center text-on-surface-variant sm:px-margin md:flex-row md:text-left">
-          <div className="text-body-sm">Northern Link Road Project • Grievance Desk</div>
+          <div className="text-body-sm">Infrastructure Grievance Portal • Grievance Desk</div>
           <div className="flex items-center gap-space-sm text-label-sm">
             <span>Package 2</span>
             <span>•</span>

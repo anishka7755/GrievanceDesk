@@ -426,7 +426,10 @@ export function OfficerDetailPage() {
 
             <div className="space-y-6">
               <DeadlineCard grievance={grievance} clockNowIso={meta?.clockNowIso} />
-              <WhyDeadline explain={grievance.deadlineExplain} />
+              <WhyDeadline
+                deadlineExplain={grievance.deadlineExplain}
+                clockNowIso={meta?.clockNowIso}
+              />
             </div>
           </div>
         </div>

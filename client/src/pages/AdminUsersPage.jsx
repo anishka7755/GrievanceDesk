@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
+  Building2,
   CheckCircle2,
   Package,
   Plus,
@@ -62,6 +63,12 @@ export function AdminUsersPage() {
   const [pkgSaving, setPkgSaving] = useState(false);
   const [pkgError, setPkgError] = useState('');
 
+  // Add company modal
+  const [showAddCompany, setShowAddCompany] = useState(false);
+  const [cName, setCName] = useState('');
+  const [companySaving, setCompanySaving] = useState(false);
+  const [companyError, setCompanyError] = useState('');
+
   const loadAll = useCallback(async () => {
     setLoading(true);
     setError('');
@@ -89,16 +96,17 @@ export function AdminUsersPage() {
   }, [loadAll]);
 
   useEffect(() => {
-    if (!showAddUser && !showAddPkg) return undefined;
+    if (!showAddUser && !showAddPkg && !showAddCompany) return undefined;
     const onKey = (e) => {
       if (e.key === 'Escape') {
         if (!userSaving) setShowAddUser(false);
         if (!pkgSaving) setShowAddPkg(false);
+        if (!companySaving) setShowAddCompany(false);
       }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [showAddUser, showAddPkg, userSaving, pkgSaving]);
+  }, [showAddUser, showAddPkg, showAddCompany, userSaving, pkgSaving, companySaving]);
 
   const filteredUsers = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -173,6 +181,29 @@ export function AdminUsersPage() {
       setPkgError(err.reason || 'Could not create package.');
     } finally {
       setPkgSaving(false);
+    }
+  };
+
+  const handleCreateCompany = async (e) => {
+    e.preventDefault();
+    setCompanySaving(true);
+    setCompanyError('');
+    try {
+      const res = await apiFetch('/admin/companies', {
+        method: 'POST',
+        body: JSON.stringify({ name: cName })
+      });
+      setCName('');
+      setShowAddCompany(false);
+      if (res?.company?.id) {
+        setUCompanyId(String(res.company.id));
+      }
+      await loadAll();
+    } catch (err) {
+      handleApiError(err);
+      setCompanyError(err.reason || 'Could not create company.');
+    } finally {
+      setCompanySaving(false);
     }
   };
 
@@ -259,17 +290,30 @@ export function AdminUsersPage() {
                   className="min-h-11 w-full rounded-lg border border-line bg-surface-container-low pl-10 pr-4 text-body-md text-on-surface"
                 />
               </div>
-              <button
-                type="button"
-                onClick={() => {
-                  setUserError('');
-                  setShowAddUser(true);
-                }}
-                className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-lg bg-primary px-5 py-2 text-label-lg font-semibold text-on-primary shadow-xs hover:bg-primary-container"
-              >
-                <UserPlus className="h-4 w-4" aria-hidden="true" />
-                <span>Add User</span>
-              </button>
+              <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setCompanyError('');
+                    setShowAddCompany(true);
+                  }}
+                  className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-lg border border-line bg-surface-container-low px-4 py-2 text-label-lg font-semibold text-on-surface hover:bg-surface-container"
+                >
+                  <Building2 className="h-4 w-4" aria-hidden="true" />
+                  <span>Add Company</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setUserError('');
+                    setShowAddUser(true);
+                  }}
+                  className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-lg bg-primary px-5 py-2 text-label-lg font-semibold text-on-primary shadow-xs hover:bg-primary-container"
+                >
+                  <UserPlus className="h-4 w-4" aria-hidden="true" />
+                  <span>Add User</span>
+                </button>
+              </div>
             </div>
 
             {/* Desktop Users Table */}
@@ -670,6 +714,73 @@ export function AdminUsersPage() {
                   className="min-h-11 rounded-lg bg-primary px-5 py-2 text-label-lg font-semibold text-on-primary hover:bg-primary-container disabled:opacity-60"
                 >
                   {pkgSaving ? 'Adding…' : 'Add package'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Add Company Dialog */}
+      {showAddCompany && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-ink/45 p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="add-company-title"
+        >
+          <div className="w-full max-w-md rounded-xl border border-line bg-sheet p-6 shadow-md">
+            <div className="mb-4 flex items-center justify-between">
+              <h2 id="add-company-title" className="font-headline text-headline-sm font-semibold text-ink">
+                Add company
+              </h2>
+              <button
+                type="button"
+                onClick={() => !companySaving && setShowAddCompany(false)}
+                aria-label="Close dialog"
+                className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-md text-ink-muted hover:bg-surface-container"
+              >
+                <X className="h-5 w-5" aria-hidden="true" />
+              </button>
+            </div>
+
+            <form onSubmit={handleCreateCompany} className="space-y-4">
+              <div>
+                <label htmlFor="c-name" className="mb-1 block text-label-md font-semibold text-ink">
+                  Company name
+                </label>
+                <input
+                  id="c-name"
+                  type="text"
+                  required
+                  placeholder="e.g. Horizon Civil Works Ltd"
+                  value={cName}
+                  onChange={(e) => setCName(e.target.value)}
+                  className="min-h-11 w-full rounded-lg border border-line bg-surface-container-lowest px-3 text-body-md"
+                />
+              </div>
+
+              {companyError && (
+                <p className="text-body-sm font-medium text-error" role="alert">
+                  {companyError}
+                </p>
+              )}
+
+              <div className="flex flex-col-reverse gap-2 pt-2 sm:flex-row sm:justify-end">
+                <button
+                  type="button"
+                  onClick={() => setShowAddCompany(false)}
+                  disabled={companySaving}
+                  className="min-h-11 rounded-lg border border-line bg-surface-container-low px-4 py-2 text-label-lg"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={companySaving}
+                  className="min-h-11 rounded-lg bg-primary px-5 py-2 text-label-lg font-semibold text-on-primary hover:bg-primary-container disabled:opacity-60"
+                >
+                  {companySaving ? 'Adding…' : 'Add company'}
                 </button>
               </div>
             </form>

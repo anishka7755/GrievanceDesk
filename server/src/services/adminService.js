@@ -319,3 +319,48 @@ export async function createPackage(pool, { code, name, actorId }) {
     client.release();
   }
 }
+
+/**
+ * Create a new contractor company and record an audit log entry.
+ * @param {import('pg').Pool} pool
+ * @param {{ name: string, actorId: number }} params
+ */
+export async function createCompany(pool, { name, actorId }) {
+  const cleanName = name.trim();
+
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+    const clockAt = await readClockNow(client);
+
+    const { rows: existing } = await client.query(
+      'SELECT id FROM companies WHERE lower(name) = lower($1)',
+      [cleanName]
+    );
+    if (existing.length > 0) {
+      throw new AppError(409, 'duplicate_company', `Company "${cleanName}" already exists.`);
+    }
+
+    const { rows } = await client.query(
+      `INSERT INTO companies (name)
+       VALUES ($1)
+       RETURNING id, name`,
+      [cleanName]
+    );
+    const company = rows[0];
+
+    await client.query(
+      `INSERT INTO audit_log (actor_id, action, entity, entity_id, old, new, clock_at, visibility)
+       VALUES ($1, 'company.create', 'company', $2, NULL, $3, $4, 'staff')`,
+      [actorId, String(company.id), JSON.stringify(company), clockAt.toISO()]
+    );
+
+    await client.query('COMMIT');
+    return company;
+  } catch (err) {
+    await client.query('ROLLBACK');
+    throw err;
+  } finally {
+    client.release();
+  }
+}

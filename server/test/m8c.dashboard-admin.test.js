@@ -52,7 +52,8 @@ describe('M8c API support: dashboard, admin holidays/users/packages, and test cl
     );
     await adminPool.query("DELETE FROM holidays WHERE date > '2026-12-25'");
     await adminPool.query("DELETE FROM packages WHERE code LIKE 'PKG-TEST%'");
-    await adminPool.query("DELETE FROM users WHERE email LIKE 'm8c.%'");
+    await adminPool.query("DELETE FROM users WHERE email LIKE 'm8c.%' OR email = 'riya@horizoncivil.example'");
+    await adminPool.query("DELETE FROM companies WHERE name IN ('M8c Test Company', 'Horizon Civil Works Ltd')");
   });
 
   afterAll(async () => {
@@ -158,6 +159,30 @@ describe('M8c API support: dashboard, admin holidays/users/packages, and test cl
       name: 'Duplicate'
     });
     expect(dupPkg.status).toBe(409);
+
+    const createCoRes = await admin.post('/admin/companies').send({
+      name: 'Horizon Civil Works Ltd'
+    });
+    expect(createCoRes.status).toBe(201);
+    expect(createCoRes.body.company.name).toBe('Horizon Civil Works Ltd');
+
+    const dupCo = await admin.post('/admin/companies').send({
+      name: 'horizon civil works ltd'
+    });
+    expect(dupCo.status).toBe(409);
+
+    const createCoUser = await admin.post('/admin/users').send({
+      name: 'Riya Sharma',
+      email: 'riya@horizoncivil.example',
+      password: 'Password@123',
+      role: 'contractor',
+      companyId: createCoRes.body.company.id
+    });
+    expect(createCoUser.status).toBe(201);
+    expect(createCoUser.body.user.companyName).toBe('Horizon Civil Works Ltd');
+
+    await adminPool.query('DELETE FROM users WHERE id = $1', [createCoUser.body.user.id]);
+    await adminPool.query('DELETE FROM companies WHERE id = $1', [createCoRes.body.company.id]);
   });
 
   it('returns recentEvents on GET /admin/clock and resets sample data', async () => {

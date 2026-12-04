@@ -42,6 +42,25 @@ export function createApp(options = {}) {
   app.use(requireSameOrigin);
   app.use(attachUser(pool));
 
+  if (fs.existsSync(CLIENT_DIST)) {
+    app.use(express.static(CLIENT_DIST));
+    // Serve the React SPA for browser page navigations/refreshes (Accept: text/html),
+    // while letting API fetch/JSON requests and file downloads reach the API routers.
+    app.use((req, res, next) => {
+      if (
+        req.method === 'GET' &&
+        req.headers.accept &&
+        req.headers.accept.includes('text/html') &&
+        !req.path.startsWith('/attachments/') &&
+        !req.path.startsWith('/internal-attachments/') &&
+        req.path !== '/health'
+      ) {
+        return res.sendFile(path.join(CLIENT_DIST, 'index.html'));
+      }
+      return next();
+    });
+  }
+
   app.get('/health', async (_req, res) => {
     try {
       const { rows } = await pool.query(
@@ -67,7 +86,6 @@ export function createApp(options = {}) {
   }
 
   if (fs.existsSync(CLIENT_DIST)) {
-    app.use(express.static(CLIENT_DIST));
     app.get(/^\/(?!auth|me|meta|grievances|attachments|internal-attachments|notifications|dashboard|admin|health).*/, (_req, res) => {
       res.sendFile(path.join(CLIENT_DIST, 'index.html'));
     });

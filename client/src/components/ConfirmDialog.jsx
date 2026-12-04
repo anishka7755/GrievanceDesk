@@ -8,9 +8,19 @@ export function ConfirmDialog({
   open,
   title,
   onClose,
+  onCancel,
+  onConfirm,
+  description,
+  confirmLabel = 'Confirm',
+  cancelLabel = 'Cancel',
+  danger = false,
+  busy = false,
   children
 }) {
   const panelRef = useRef(null);
+  const handleClose = onClose || onCancel;
+  const closeRef = useRef(handleClose);
+  closeRef.current = handleClose;
 
   useEffect(() => {
     if (!open) return undefined;
@@ -23,7 +33,7 @@ export function ConfirmDialog({
 
     const onKeyDown = (e) => {
       if (e.key === 'Escape') {
-        onClose();
+        closeRef.current?.();
         return;
       }
       if (e.key === 'Tab' && panel) {
@@ -47,7 +57,7 @@ export function ConfirmDialog({
         prevFocused.focus();
       }
     };
-  }, [open, onClose]);
+  }, [open]);
 
   if (!open) return null;
 
@@ -68,14 +78,40 @@ export function ConfirmDialog({
           </h2>
           <button
             type="button"
-            onClick={onClose}
+            onClick={handleClose}
             aria-label="Close dialog"
             className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-md text-ink-muted transition hover:bg-surface-container hover:text-ink"
           >
             <X className="h-5 w-5" aria-hidden="true" />
           </button>
         </div>
-        <div className="mt-4">{children}</div>
+        <div className="mt-4">
+          {children || (
+            <div className="space-y-4">
+              {description && <p className="text-body-sm text-ink-muted">{description}</p>}
+              <div className="flex flex-wrap justify-end gap-2">
+                <button
+                  type="button"
+                  onClick={handleClose}
+                  disabled={busy}
+                  className="min-h-11 rounded-md border border-line px-4 py-2 text-label-lg text-ink disabled:opacity-50"
+                >
+                  {cancelLabel}
+                </button>
+                <button
+                  type="button"
+                  onClick={onConfirm}
+                  disabled={busy}
+                  className={`inline-flex min-h-11 items-center gap-2 rounded-md px-4 py-2 text-label-lg disabled:opacity-50 ${
+                    danger ? 'bg-error text-on-error' : 'bg-primary text-on-primary'
+                  }`}
+                >
+                  {busy ? 'Working…' : confirmLabel}
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );

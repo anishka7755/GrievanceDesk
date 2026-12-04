@@ -2,6 +2,7 @@ import express from 'express';
 import { z } from 'zod';
 import { requireAuth, requireRole } from '../middleware/auth.js';
 import {
+  createCompany,
   createHoliday,
   createPackage,
   createUser,
@@ -35,6 +36,10 @@ const updateUserSchema = z.object({
 const createPackageSchema = z.object({
   code: z.string().trim().min(1, 'Package code is required.').max(30),
   name: z.string().trim().min(1, 'Package name is required.').max(160)
+});
+
+const createCompanySchema = z.object({
+  name: z.string().trim().min(2, 'Company name must be at least 2 characters.').max(160)
 });
 
 /**
@@ -139,6 +144,19 @@ export function createAdminRouter({ pool }) {
         actorId: req.user.id
       });
       res.status(201).json({ package: pkg });
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  router.post('/admin/companies', requireAuth, requireRole('admin'), async (req, res, next) => {
+    try {
+      const parsed = createCompanySchema.parse(req.body);
+      const company = await createCompany(pool, {
+        name: parsed.name,
+        actorId: req.user.id
+      });
+      res.status(201).json({ company });
     } catch (err) {
       next(err);
     }
